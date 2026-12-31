@@ -275,7 +275,7 @@ const rget=id=>{const a=R[id],b=RM[id];return b&&!(a&&a.t>b.t)?b:a};
 const recs=()=>[...new Set([...Object.keys(R),...Object.keys(RM)])].map(rget).filter(r=>r&&!r.x);
 const setR=(id,ch)=>{const o=rget(id)||{};RM[id]={...o,id,...ch,t:Math.max(Math.floor(Date.now()/1000),(o.t||0)+1)};LS.set('rmine',RM);build();laterR()};
 const days=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
-const words=s=>U(s||'').replace(/['’]/g,'').split(/[^A-Z0-9]+/).filter(w=>w.length>2&&!/^(THE|AND|INC|LLC|STORE|MARKET)$/.test(w));
+const words=s=>U(s||'').replace(/['’]/g,'').split(/[^A-Z0-9]+/).filter(w=>w.length>2&&!/^(THE|AND|INC|LLC|STORE|MARKET|WHOLESALE)$/.test(w));
 const alike=(a,b)=>{const w=words(b);return words(a).some(x=>w.includes(x))};
 const linkR=()=>{RC={};LOST={};OPEN=[];const first=D.months[0].from;
  for(const r of recs()){if(r.k==='x'){if(BY[r.c])LOST[r.c]=1;continue}if(r.c&&BY[r.c])(RC[r.c]=RC[r.c]||[]).push(r);else if(!r.c||!(r.cd<first))OPEN.push(r)}
@@ -346,6 +346,7 @@ const MO='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
 /* how many letters differ */
 const off=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
 const PLACE=/^(COLUMBUS|WESTERVILLE|ORANGE|LEWIS|OHIO|UNITED|AMERICAN|DELAWARE|PURCHASE|CREDIT|ONLINE|POLARIS|SPECIAL|FRESH|CENTER|GREAT|HOUSE|STATE|TOWNSHIP|CITY|DUBLIN|POWELL|NORTH|SOUTH|EAST|WEST|CLEVELAND|CINCINNATI|SUNBURY|WORTHINGTON|GAHANNA|HILLIARD)$/;
+const part=(toks,w)=>toks.some(t=>t.length>=4&&t.length>w.length*.6&&w.includes(t));
 const reads=(toks,w)=>Math.min(9,...toks.filter(t=>Math.abs(t.length-w.length)<=2).map(t=>Math.min(off(t,w),w.endsWith('S')&&w.length>5?off(t,w.slice(0,-1)):9)));
 const understand=(texts,ls=[],today=iso())=>{const lines=texts.flatMap(t=>t.split('\n')).map(s=>s.trim()).filter(Boolean),am={},dt={};
  const money=s=>[...s.matchAll(/(?<![\d.,\/])(\d{1,3}(?:,\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?![\d\/%])/g)].map(m=>+(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0&&v<20000);
@@ -362,23 +363,26 @@ const understand=(texts,ls=[],today=iso())=>{const lines=texts.flatMap(t=>t.spli
  const top=Object.entries(am).sort((a,b)=>b[1]-a[1]||b[0]-a[0]),a=top.length?+top[0][0]:0;
  /* store: one you have used before, or the first line that looks like a name */
  const all=' '+words(lines.join(' ')).join(' ')+' ',cnt={};
- for(const c of C){if(c.s==='Gift'||/TRANSFER|PAYMENT|CHECK|DEPOSIT|CHASE|\b(CCD|PPD|WEB|TEL|ACH)\b/.test(c.s)||['move','util','loan'].includes((LAB[U(c.l)]||{}).g)||cnt[c.n]!==undefined)continue;const w=words(c.n);if(!w.length)continue;const full=' '+w.join(' ')+' ',n=all.split(full).length-1,one=w[0].length>=5&&!PLACE.test(w[0])&&(all.split(' '+w[0]+' ').length-1||(w[0].length>5&&all.includes(w[0].replace(/S$/,''))?1:0));cnt[c.n]=n?n+w.length*2:one||0}
+ for(const c of C){if(c.s==='Gift'||/TRANSFER|PAYMENT|CHECK|DEPOSIT|CHASE|\b(CCD|PPD|WEB|TEL|ACH)\b/.test(c.s)||['move','util','loan'].includes((LAB[U(c.l)]||{}).g)||cnt[c.n]!==undefined)continue;const w=words(c.n);if(!w.length)continue;const full=' '+w.join(' ')+' ',n=all.split(full).length-1,one=w[0].length>=5&&!PLACE.test(w[0])&&(all.split(' '+w[0]+' ').length-1||(w[0].length>5&&all.includes(w[0].replace(/S$/,''))?1:0));cnt[c.n]=(n?n+w.length*2:one||0);if(cnt[c.n])cnt[c.n]+=C.filter(x=>x.n===c.n).length/1e4}
  const toks=[...new Set(words(lines.join(' ')))];let known=Object.entries(cnt).filter(x=>x[1]).sort((x,y)=>y[1]-x[1])[0];
  /* a store you use, read a letter or two wrong */
- if(!known){let bd=9;for(const n in cnt){const w=words(n)[0];if(w.length<7||PLACE.test(w))continue;const x=reads(toks,w);if(x<=(w.length>=8?2:1)&&x<bd){bd=x;known=[n]}}}
- const isName=s=>{const l=s.replace(/[^A-Za-z]/g,'');return l.length>=4&&l.length/s.replace(/\s/g,'').length>.75&&s.split(/\s+/).some(w=>/^[A-Za-z'’&]{4,}$/.test(w))&&!/\b(st|street|rd|road|ave|avenue|dr|drive|blvd|pl|place|pkwy|parkway|ln|lane|hwy)\b\.?|phone|welcome|thank|receipt|store|cashier|visa|mastercard|debit|credit|card|entry|method|approved|purchase|auth|total|tax|issuer|\b[A-Z]{2} ?\d{5}/i.test(s)},line=ls.filter(x=>x[0]>=45&&isName(x[1])).sort((x,y)=>(y[0]>=75)-(x[0]>=75))[0];
+ 
+ const isName=s=>{const l=s.replace(/[^A-Za-z]/g,'');return l.length>=2&&l.length/s.replace(/\s/g,'').length>.75&&s.split(/\s+/).some(w=>/^[A-Za-z'’&]{4,}$/.test(w)||/^[A-Z][A-Za-z'’&]{1,3}$/.test(w))&&!/,? ?\b(OH|[A-Z]{2} \d{5})\W*\w?\W*$|^\W*(?:\w )?\d{2,5} [A-Z]|\b(st|street|rd|road|ave|avenue|dr|drive|blvd|pl|place|pkwy|parkway|ln|lane|hwy)\b\.?|phone|welcome|thank|receipt|store|cashier|visa|mastercard|debit|credit|card|entry|method|approved|purchase|auth|total|tax|issuer|\b[A-Z]{2} ?\d{5}/i.test(s)},stop=x=>/\d{3}\W{0,2}\d{3}\W?\d{4}|\d\s?\/\s?\d{1,2}\s?\/|\d[.,]\d\d\b/.test(x[1]),above=l=>{const i=l.findIndex(stop);return l.slice(0,i<0?9:i)},line=ls.flatMap(above).filter(x=>x[0]>=(x[1].replace(/[^A-Za-z]/g,'').length<4?80:45)&&isName(x[1])).sort((x,y)=>(y[0]>=75)-(x[0]>=75))[0];
+ /* a store you use, read a letter or two wrong. A clearly printed name wins over this guess. */
+ const head=words(ls.flatMap(above).map(x=>x[1]).filter(x=>!/\d{5}|\bOH\b|^\W*(?:\w )?[\d.]{2,6}\S? ?[A-Z]/.test(x)).join(' ')).filter(t=>!PLACE.test(t)&&!/^(DRIVE|STREET|ROAD|AVENUE|PLACE|PARKWAY|PHONE|WELCOME)$/.test(t));
+ if(!known){let bd=9;for(const n in cnt){const w=words(n)[0];if(w.length<6||PLACE.test(w))continue;const x=part(head,w)?1:w.length>6&&!(line&&line[0]>=75)?reads(toks,w):9;if(x<=(w.length>=8?2:1)&&x<bd){bd=x;known=[n]}}}
  const nice=s=>s.replace(/[^A-Za-z0-9&'’ .\-]/g,' ').replace(/\s+/g,' ').trim().replace(/^(\S\s)+|(\s\S)+$/g,'').replace(/[A-Za-z'’]+/g,w=>w.length>3||w!==U(w)?w[0].toUpperCase()+w.slice(1).toLowerCase():w).slice(0,40);
  const town=((lines.join('\n').match(/^\W*(?:[a-z] )?([A-Za-z][A-Za-z ]{2,24}?),? +[A-Z]{2} +\d{5}/m)||[])[1]||'').replace(/^[A-Z] /,'').trim();
- return{d,a,toks,s:known?known[0]:line?nice(town?line[1].replace(new RegExp('\\b'+town+'\\b.*$','i'),'').trim()||line[1]:line[1]):'',sure:!!known||!!line&&line[0]>=75,strong:!!top.length&&top[0][1]>=4}};
+ return{d,a,toks,head,s:known?known[0]:line?nice(town?line[1].replace(new RegExp('\\b'+town+'\\b.*$','i'),'').trim()||line[1]:line[1]):'',sure:!!known||!!line&&line[0]>=75,strong:!!top.length&&top[0][1]>=4}};
 async function read(q){
  q.busy=true;q.err='';formR();
  try{const w=await reader();if(Q!==q)return;
-  const see=async(im,W,e)=>{const d=(await w.recognize(tidy(im.cv,W,e),{},{text:true,blocks:true})).data;return{t:d.text,ls:(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.map(l=>[l.confidence,l.text.trim()]))).slice(0,9)}};
+  const see=async(im,W,e)=>{const d=(await w.recognize(tidy(im.cv,W,e),{},{text:true,blocks:true})).data;return{t:d.text,ls:(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.map(l=>[l.confidence,l.text.trim()]))).slice(0,12)}};
   for(const im of q.imgs)im.a=im.a||await see(im,1000,1);
-  let g=understand(q.imgs.map(i=>i.a.t),q.imgs[0].a.ls);
-  if(!g.d||!g.a||!g.strong||!g.sure){for(const im of q.imgs)im.b=im.b||await see(im,1300,0);const h=understand(q.imgs.flatMap(i=>[i.a.t,i.b.t]),[...q.imgs[0].a.ls,...q.imgs[0].b.ls]);g={toks:h.toks,d:g.d||h.d,a:h.a||g.a,s:g.sure?g.s:h.s,sure:g.sure||h.sure}}
+  let g=understand(q.imgs.map(i=>i.a.t),[q.imgs[0].a.ls]);
+  if(!g.d||!g.a||!g.strong||!g.sure){for(const im of q.imgs)im.b=im.b||await see(im,1300,0);const h=understand(q.imgs.flatMap(i=>[i.a.t,i.b.t]),[q.imgs[0].a.ls,q.imgs[0].b.ls]);g={toks:h.toks,head:h.head,d:g.d||h.d,a:h.a||g.a,s:g.sure?g.s:h.s,sure:g.sure||h.sure}}
   const own=q.c&&BY[q.c],same=own||(g.a&&(x=>x.length===1&&x[0])(C.filter(c=>bare(c)&&c.k===1&&c.a===g.a&&days(iso(),c.d)<=45&&(!g.d||Math.abs(days(c.d,g.d))<=4))));let guess='';
-  if(same&&!gift(same)){const w=words(same.n)[0]||'';if((w.length>4&&!PLACE.test(w)&&reads(g.toks,w)<=(w.length>=7?2:1))||!g.sure){g.s=same.n;g.sure=1}}if(same&&same.k===1&&g.d&&g.d!==same.d)g.d=same.d;if(same&&!g.d){g.d=same.d;guess='date'}if(own&&!g.a){g.a=own.a;guess='total'}
+  if(same&&!gift(same)){const w=words(same.n)[0]||'';if((w.length>4&&!PLACE.test(w)&&(part(g.head,w)||reads(g.toks,w)<=(w.length>=6?2:1)))||!g.sure){g.s=same.n;g.sure=1}}if(same&&same.k===1&&g.d&&g.d!==same.d)g.d=same.d;if(same&&!g.d){g.d=same.d;guess='date'}if(own&&!g.a){g.a=own.a;guess='total'}
   if(!q.t.s&&g.s)q.s=g.s;if(!q.t.d&&g.d)q.d=g.d;if(!q.t.a&&g.a)q.a=g.a.toFixed(2);q.miss=[!g.sure&&!q.t.s&&'store',(!g.d||guess==='date')&&!q.t.d&&'date',(!q.a||guess==='total')&&!q.t.a&&'total'].filter(Boolean)}
  catch(e){q.err=1}
  q.busy=false;pickM(q);if(Q===q)formR()}

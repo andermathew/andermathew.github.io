@@ -244,15 +244,19 @@ async function push(){
 const send=()=>pushing||(pushing=push().then(()=>true,()=>{toast("Couldn't reach OneDrive. Your label is safe here and will be sent later.");return false}).finally(()=>pushing=null));
 const later=()=>{clearTimeout(pt);pt=setTimeout(async()=>{const ok=await send();if(ok&&unsent().length)later()},5500)};
 let lastLoad=0,loading=null;
+/* a total the app needs can go missing when a row is renamed in Excel: keep the last good numbers and say so */
+const NEED=['util','subs','loan','sh','ma','acc','rec','oth','nri'];
+const good=d=>d&&d.v===1&&d.months?.length>0&&d.months.every(m=>NEED.every(k=>Array.isArray(m.totals?.[k])));
 async function load(){
  const r=await graph('budget.json:/content');
  if(r.status===404){if(!D)splash("Excel hasn't sent any numbers yet. Open your budget file and click Sync with the phone app.",'Try again','refresh');return}
  if(!r.ok)throw Error('OneDrive answered '+r.status);
  const d=JSON.parse(await r.text());if(d.v!==1||!d.months?.length)throw Error("The file from Excel isn't one this app can read");
+ if(!good(d)){lastLoad=Date.now();const e=Error("A total was renamed or removed in Excel, so the app can't read the new numbers");e.shape=1;throw e}
  const f=await readLabels(),fresh=!D||d.written!==D.written,cur=!D||S.m===D.current;D=d;F=f.map;if(cur)S.m=d.current;
  for(const id in MINE)if(inExcel(id,MINE[id].t))delete MINE[id];
  LS.set('mine',MINE);LS.set('data',{D,F});build();if(!$('#dlg').open&&document.activeElement?.id!=='q')draw(1);lastLoad=Date.now();if(unsent().length)later();return fresh}
-const refresh=loud=>loading||(loading=load().then(n=>{if(loud&&D)toast(n?'New numbers from Excel':'You have the latest numbers')},e=>{if(!D)splash("I couldn't get your numbers. "+(navigator.onLine?e.message+'.':'You look offline.'),'Try again','refresh');else if(loud||!lastLoad)toast(navigator.onLine?"Couldn't reach OneDrive. These are the last numbers you had.":'You look offline. These are the last numbers you had.')}).finally(()=>loading=null));
+const refresh=loud=>loading||(loading=load().then(n=>{if(loud&&D)toast(n?'New numbers from Excel':'You have the latest numbers')},e=>{if(!D)splash("I couldn't get your numbers. "+(navigator.onLine?e.message+'.':'You look offline.'),'Try again','refresh');else if(e.shape)toast(e.message+'. These are the last good ones.');else if(loud||!lastLoad)toast(navigator.onLine?"Couldn't reach OneDrive. These are the last numbers you had.":'You look offline. These are the last numbers you had.')}).finally(()=>loading=null));
 /* ---- taps ---- */
 const put=(id,l)=>{MINE[id]={l,t:Math.max(Math.floor(Date.now()/1000),(F[id]?.t||0)+1,(MINE[id]?.t||0)+1,D.charges.find(c=>c.id===id).t+1)};LS.set('mine',MINE);build();later()};
 const A={nav:v=>{S.v=v;S.g=S.it=null;draw()},g:v=>{S.g=v;S.it=null;history.pushState(0,'');draw()},it:v=>{S.it=v;history.pushState(0,'');draw()},back:()=>history.back(),
@@ -273,7 +277,8 @@ addEventListener('online',()=>{if(app?.getActiveAccount())refresh()});
   const back=await app.handleRedirectPromise(),account=back?.account||app.getActiveAccount()||app.getAllAccounts()[0];
   if(!account)return splash('See what you have left before you buy.','Sign in with Microsoft','in');
   app.setActiveAccount(account);const c=LS.get('data');
-  if(c?.D?.v===1){D=c.D;F=c.F||{};S.m=D.current;build();draw()}else splash('Getting your numbers…');
+  if(good(c?.D)){D=c.D;F=c.F||{};S.m=D.current;try{build();draw()}catch{D=null}}
+  if(!D)splash('Getting your numbers…');
   await refresh();
  }catch(e){splash("Something went wrong. "+e.message,'Try again','reload')}
 })();

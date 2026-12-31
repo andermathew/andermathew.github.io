@@ -51,7 +51,7 @@ main{padding-block:18px calc(110px + env(safe-area-inset-bottom,0px))}
 .bad{color:var(--red)!important}
 .sum{background:var(--c);color:var(--dark)}.sum .ic{background:rgb(255 255 255/.55)}.sum .ic svg{stroke:var(--dark)}.sum .mon small,.sum .big+p{color:var(--dark)}.sum .big{font-size:54px}.sum .bad{color:#9d0a20!important}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav .in{display:grid;grid-template-columns:repeat(3,1fr)}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);padding-left:6px;padding-right:6px}
 nav button{display:grid;justify-items:center;gap:3px;padding:9px 0 8px;font-size:14px;color:var(--mute);position:relative;min-height:60px}
 nav svg{width:26px;height:26px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current=page]{color:var(--link);font-weight:600}
@@ -85,6 +85,14 @@ dialog::backdrop{background:rgb(10 12 35/.6)}
 .btn.plain{width:100%;margin-top:10px;border:0;color:var(--link)}
 .foot{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px;color:var(--mute);font-size:15px}.foot p{grid-column:1/-1}.foot .btn{color:var(--ink);font-size:16px;line-height:1.2}
 .start{min-height:100dvh;padding-block:0!important;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px}.start h1{font-size:34px;font-weight:700}.start p{color:var(--mute);max-width:32ch}.go{background:var(--top);color:#fff;font-weight:600;font-size:18px;min-height:54px;padding:0 28px;border-radius:14px;margin-top:10px}
+.stack{display:grid;gap:10px;margin-top:14px}.stack .go{margin:0;display:grid;place-items:center;width:100%;cursor:pointer;text-align:center}.big2{display:grid;place-items:center;cursor:pointer}label.btn.plain{display:grid;place-items:center;margin:0;cursor:pointer}.fi{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--badge);outline-offset:2px}
+.fld{display:block;margin-bottom:8px}.fld span{display:block;font-size:15px;color:var(--mute);margin-bottom:4px}.fld em{font-style:normal;color:var(--red);font-weight:600}.fld .srch{margin:0;font-size:17px;-webkit-appearance:none;appearance:none}.pair{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}.pair .srch{padding:0 10px}select{color:inherit;font:inherit}.stack+h2,.two+h2{margin-top:24px!important}
+.shots{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px}.shots span{position:relative;flex:none}.shots img{height:130px;border-radius:10px;display:block}.shots button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:var(--dark);color:#fff;text-align:center;font-size:20px;line-height:1}
+.tail{height:120px;overflow:hidden;border-radius:12px;display:flex;align-items:flex-end}.tail img{width:100%;display:block}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid var(--line);border-top-color:var(--link);border-radius:50%;margin-right:8px;vertical-align:-2px;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+#pic{max-width:none;width:100%;max-height:none;height:100%;margin:0;border-radius:0;background:#0c0f20;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 60px) 0 30px;overflow:auto}#pic .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;background:#fff;color:var(--dark);border-radius:99px;padding:0 18px}#pic p{text-align:center;padding:40px 20px}#pic img{width:100%;display:block}#pic img.z{width:220%}
+.clip{width:15px;height:15px;stroke:var(--mute);stroke-width:2.2;fill:none;vertical-align:-2px;margin-left:5px}
+nav button{font-size:13px!important}.btn:disabled{color:var(--mute);cursor:default}
 </style>
 </head>
 <body>
@@ -92,6 +100,7 @@ dialog::backdrop{background:rgb(10 12 35/.6)}
 <nav aria-label="Screens" hidden><div class="in" id="nav"></div></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-label="Choose"></dialog>
+<dialog id="pic" aria-label="Receipt picture"></dialog>
 <script src="msal-browser.min.js"></script>
 <script>
 {
@@ -133,6 +142,7 @@ function build(){
   if(o&&U(r.l)!==U(c.l)){const d=DEL[c.m]=DEL[c.m]||{};d[U(c.l)]=(d[U(c.l)]||0)-c.a;d[U(r.l)]=(d[U(r.l)]||0)+c.a}return r}).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
  for(const M of D.months)for(const i of M.items){const k=U(i.l);if(!EST.includes(k))continue;const h=f=>C.some(c=>c.m===M.m&&U(f(c))===k),was=h(c=>c.was),now=h(c=>c.l);if(was===now)continue;const d=DEL[M.m]=DEL[M.m]||{};d[k]=(d[k]||0)+(now?-i.a:i.b)}
  if(!month())S.m=D.current;
+ linkR();
 }
 const full=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):a>0?100:0;
 const G2=[...G,...E],gof=id=>[...G2,...REST].find(g=>g.id===id);
@@ -165,7 +175,7 @@ const I={back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7
 const CH='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="stroke:var(--mute);stroke-width:2.4;fill:none;vertical-align:middle"><path d="M9 5l7 7-7 7"/></svg>';
 const col=l=>{const g=G2.find(x=>x.id===(LAB[U(l)]||{}).g);return g?g.c:U(l).match(/^(SPORTS|R-(INS|AUTO|HOA|PROP))/)?'#ffd23f':'#c9cede'};
 const chip=(l,m)=>l===''?'<span class="tag no">No label</span>':`<span class="tag" style="--c:${col(l)}">${esc(nm(l,m))}</span>`;
-const chRow=c=>`<button class="row ch" data-a="edit" data-v="${c.id}"><b>${gift(c)?'Gift':esc(c.n)}</b><span class="r num">${m2(c.a)}</span><small>${day(c.d)}, ${c.k===1?'card':'checking'}</small><span class="r">${chip(c.l,c.m)}</span></button>`;
+const chRow=c=>`<button class="row ch" data-a="edit" data-v="${c.id}"><b>${gift(c)?'Gift':esc(c.nn)}${RC[c.id]?'<svg class="clip" viewBox="0 0 24 24" role="img" aria-label="Has a receipt"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.3 3.3 0 014.7 4.7l-8.4 8.4a1.7 1.7 0 01-2.4-2.4L14.500 7"/></svg>':''}</b><span class="r num">${m2(c.a)}</span><small>${day(c.d)}, ${c.k===1?'card':'checking'}${c.nn!==c.n&&!gift(c)&&!alike(c.nn,c.n)?'<br>Bank: '+esc(c.n):''}</small><span class="r">${chip(c.l,c.m)}</span></button>`;
 const none='<p class="hint">Nothing here yet this month.</p>';
 /* ---- screens ---- */
 const jar=(n=96)=>`<svg viewBox="0 0 100 100" width="${n}" height="${n}" aria-hidden="true" style="border-radius:24%"><rect width="100" height="100" fill="#ffd23f"/><rect x="30" y="14" width="40" height="11" rx="4" fill="#171a3a"/><path d="M30 29h40c7 4 10 9 10 17v28c0 7-5 12-12 12H32c-7 0-12-5-12-12V46c0-8 3-13 10-17z" fill="#fff"/><path d="M20 52h60v22c0 7-5 12-12 12H32c-7 0-12-5-12-12z" fill="#62d26f"/><path d="M20 64h60v10c0 7-5 12-12 12H32c-7 0-12-5-12-12z" fill="#56b4ff"/></svg>`;
@@ -198,19 +208,19 @@ if(S.tab==='todo'){if(!c)b=`<div class="one"><div class="store">All caught up</d
 else b=`<div class="one"><div class="store">${gift(c)?'Gift':esc(c.n)}</div><div class="amt num">${m2(c.a)}</div><p>${day(c.d)}, ${c.k===1?'card':'checking'}</p></div><h2>${c.l?`Is this ${esc(nm(c.l,c.m))}?`:'What was it for?'}</h2><div class="lb">${usual(c).map(l=>`<button data-a="set" data-v="${c.id}" data-l="${esc(l)}" style="--c:${col(l)}">${esc(nm(l,c.m))}</button>`).join('')}</div><div class="two"><button class="btn" data-a="edit" data-v="${c.id}">All labels</button><button class="btn" data-a="set" data-v="${c.id}" data-l="">Not sure, leave blank</button></div><button class="btn plain" data-a="skip" data-v="${c.id}">Skip for now</button>`}
 else b=`<input class="srch" id="q" type="search" placeholder="Find a store or label" aria-label="Find a store or label" value="${esc(S.q)}"><div id="res">${found()}</div>`;
 return`<header><div class="in"><div class="mon" style="justify-content:center"><h1>Label charges<small>${t.length?t.length+' to look at':'Nothing waiting'}</small></h1></div><div class="seg"><button data-a="tab" data-v="todo" aria-pressed="${S.tab==='todo'}">One at a time</button><button data-a="tab" data-v="all" aria-pressed="${S.tab==='all'}">All charges</button></div></div></header><main class="in">${b}</main>`};
-const found=()=>{const q=S.q.trim().toLowerCase(),f=C.filter(c=>!q||((gift(c)?'Gift':c.n)+' '+nm(c.l,c.m)+' '+c.a.toFixed(2)).toLowerCase().includes(q));return(f.slice(0,S.more).map(chRow).join('')||'<p class="hint">No charges match that.</p>')+(f.length>S.more?'<button class="btn plain" data-a="more">Show more</button>':'')};
+const found=()=>{const q=S.q.trim().toLowerCase(),f=C.filter(c=>!q||((gift(c)?'Gift':c.n+' '+c.nn)+' '+nm(c.l,c.m)+' '+c.a.toFixed(2)).toLowerCase().includes(q));return(f.slice(0,S.more).map(chRow).join('')||'<p class="hint">No charges match that.</p>')+(f.length>S.more?'<button class="btn plain" data-a="more">Show more</button>':'')};
 const year=()=>{const mi=n=>D.months.find(x=>U(FULL[x.m]).slice(0,3)===n),off=D.year.length-D.months.length,t=iso(),v=D.year.map(([n,a,b],i)=>{const M=i>=off&&mi(n);return{n:n[0]+n.slice(1).toLowerCase(),a:M?rec(M.m):a,b,part:!!M&&M.m===D.current&&t<=M.to}}),T=v.reduce((s,x)=>s+x.a,0),B=v.reduce((s,x)=>s+x.b,0),line=v[v.length-1].b,mx=Math.max(line,...v.map(x=>x.a))*1.06,p=v[S.pick??v.length-1],H=186,last=v[v.length-1];
 return`<header><div class="in"><div class="mon" style="justify-content:center"><h1>Last ${v.length} months<small>Recurring expenses vs. budget</small></h1></div><div class="big num">${m0(Math.abs(T-B))}</div><p>${T>B?'over':'under'} a budget of ${m0(B)}</p>${last.part?`<div class="thru">${FULL[D.current]} is only part way through</div>`:''}</div></header>
 <main class="in"><div class="yr" style="grid-template-columns:repeat(${v.length},minmax(0,1fr))">${v.map((x,i)=>`<button data-a="yr" data-v="${i}" class="${x.a>x.b?'o':''}" aria-pressed="${x===p}" aria-label="${x.n}, ${m0(x.a)}"><i style="height:${Math.max(0,x.a/mx*H)}px;${x.part&&x!==p?'opacity:.55':''}"></i><span>${x.n[0]}</span></button>`).join('')}<hr style="bottom:${24+line/mx*H}px"></div>
 <div class="pick"><b style="font-weight:600" class="num">${p.n}: ${m0(p.a)}</b><br><span class="num ${p.a>p.b?'bad':''}">${m0(Math.abs(p.a-p.b))} ${p.a>p.b?'over':'under'} its ${m0(p.b)} budget${p.part?' so far':''}</span></div><p class="hint" style="margin-top:12px">The dashed line is today's monthly budget, ${m0(line)}. Orange months went over their own budget. Tap a month to see it.</p></main>`};
-const NAV=[['home','This month','<path d="M4 7h16v12H4zM4 7l3-3h10l3 3M15 13h2"/>'],['label','Label','<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>'],['year','Summary','<path d="M5 20V11M12 20V4M19 20v-6"/>']];
-const draw=keep=>{if(!D)return;const y=scrollY;$('#app').innerHTML=S.v==='home'?(S.g?group():home()):S.v==='label'?label():year();const n=todo().length;
-$('#nav').innerHTML=NAV.map(([v,t,p])=>`<button data-a="nav" data-v="${v}" ${S.v===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}${v==='label'&&n?`<em aria-label="${n} waiting">${n}</em>`:''}</button>`).join('');$('nav').hidden=false;scrollTo(0,keep?y:0)};
+const NAV=[['home','This month','<path d="M4 7h16v12H4zM4 7l3-3h10l3 3M15 13h2"/>'],['label','Label','<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>'],['receipts','Receipts','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'],['year','Summary','<path d="M5 20V11M12 20V4M19 20v-6"/>']];
+const draw=keep=>{if(!D)return;const y=scrollY;$('#app').innerHTML=S.v==='home'?(S.g?group():home()):S.v==='label'?label():S.v==='receipts'?receipts():year();const n=todo().length,rn=OPEN.filter(sure).length;
+$('#nav').innerHTML=NAV.map(([v,t,p])=>`<button data-a="nav" data-v="${v}" ${S.v===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}${v==='label'&&n?`<em aria-label="${n} waiting">${n}</em>`:v==='receipts'&&rn?`<em aria-label="${rn} with a possible match">${rn}</em>`:''}</button>`).join('');$('nav').hidden=false;scrollTo(0,keep?y:0)};
 const splash=(...a)=>{$('nav').hidden=true;$('#app').innerHTML=start(...a)};
 /* ---- picking a label ---- */
 const opts=(c,q)=>{q=q.trim().toLowerCase();const ord=[...G2.map(g=>g.id),'cash','reimb','lunch','move'],all=Object.values(LAB).filter(x=>x.l&&(q||!/\(credit/i.test(x.l))).sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g));
 return all.map(x=>{const g=x.g==='cash'?'Accruals':(gof(x.g)||{n:''}).n,n=nm(x.l,c.m);return[x.l,n,g]}).filter(x=>(x.join(' ')+' '+(LAB[U(x[0])]||{n:''}).n).toLowerCase().includes(q)).map(([l,n,g])=>`<button class="row lab" data-a="set" data-v="${c.id}" data-l="${esc(l)}"><span>${chip(l,c.m)}</span><small class="r">${U(l)===U(c.l)?'Current':n===g?'':g}</small></button>`).join('')||'<p class="hint">No label matches that.</p>'};
-const edit=id=>{const c=BY[id],d=$('#dlg');d.innerHTML=`<div class="sh"><div class="hd"><h2>${gift(c)?'Gift':esc(c.n)}, ${m2(c.a)}</h2><button class="x" data-a="close">Close</button></div><p class="hint">${c.k===1?'Purchased':'Posted'} ${new Date(c.d+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}, ${c.k===1?'card':'checking'}</p><input class="srch" id="lq" type="search" placeholder="Find a label" aria-label="Find a label"><button class="row lab" data-a="set" data-v="${id}" data-l=""><span>${chip('')}</span><small class="r">${c.l===''?'Current':'Leave it blank'}</small></button><div id="lo">${opts(c,'')}</div></div>`;d.dataset.id=id;d.showModal();d.scrollTop=0};
+const edit=id=>{const c=BY[id],d=$('#dlg');d.innerHTML=`<div class="sh"><div class="hd"><h2>${gift(c)?'Gift':esc(c.nn)}, ${m2(c.a)}</h2><button class="x" data-a="close">Close</button></div><p class="hint">${c.k===1||RC[c.id]?'Purchased':'Posted'} ${new Date((c.k===2&&RC[c.id]?RC[c.id][0].d:c.d)+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}, ${c.k===1?'card':'checking'}${RC[c.id]?.[0].w?'<br>Picture by '+esc(RC[c.id][0].w):''}${c.nn!==c.n&&!gift(c)?'<br>Bank name: '+esc(c.n):''}</p>${rcPart(c)}<h2 style="margin-top:20px">Label</h2><input class="srch" id="lq" type="search" placeholder="Find a label" aria-label="Find a label"><button class="row lab" data-a="set" data-v="${id}" data-l=""><span>${chip('')}</span><small class="r">${c.l===''?'Current':'Leave it blank'}</small></button><div id="lo">${opts(c,'')}</div></div>`;d.dataset.id=id;if(!d.open)d.showModal();d.scrollTop=0};
 let tm;const toast=(t,u)=>{const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>${u?'<button data-a="undo">Undo</button>':''}`;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,5000)};
 /* ---- Microsoft and OneDrive ---- */
 let app;
@@ -254,30 +264,194 @@ async function load(){
  const d=JSON.parse(await r.text());if(d.v!==1||!d.months?.length)throw Error("The file from Excel isn't one this app can read");
  if(!good(d)){lastLoad=Date.now();const e=Error("A total was renamed or removed in Excel, so the app can't read the new numbers");e.shape=1;throw e}
  const f=await readLabels(),fresh=!D||d.written!==D.written,cur=!D||S.m===D.current;D=d;F=f.map;if(cur)S.m=d.current;
+ try{R=(await readR()).map;LS.set('rcp',R);keepR()}catch{}
  for(const id in MINE)if(inExcel(id,MINE[id].t))delete MINE[id];
- LS.set('mine',MINE);LS.set('data',{D,F});build();if(!$('#dlg').open&&document.activeElement?.id!=='q')draw(1);lastLoad=Date.now();if(unsent().length)later();return fresh}
+ LS.set('mine',MINE);LS.set('data',{D,F});build();if(!$('#dlg').open&&document.activeElement?.id!=='q')draw(1);lastLoad=Date.now();if(unsent().length)later();if(waitR())laterR();return fresh}
 const refresh=loud=>loading||(loading=load().then(n=>{if(loud&&D)toast(n?'New numbers from Excel':'You have the latest numbers')},e=>{if(!D)splash("I couldn't get your numbers. "+(navigator.onLine?e.message+'.':'You look offline.'),'Try again','refresh');else if(e.shape)toast(e.message+'. These are the last good ones.');else if(loud||!lastLoad)toast(navigator.onLine?"Couldn't reach OneDrive. These are the last numbers you had.":'You look offline. These are the last numbers you had.')}).finally(()=>loading=null));
+/* ---- receipts ---- */
+/* shared list: one record per receipt (k r) or per charge whose receipt is lost (k x). The newest change to a record wins. */
+let R={},RM=LS.get('rmine')||{},RC={},LOST={},OPEN=[],PEND=new Set(),Q=null;
+const rget=id=>{const a=R[id],b=RM[id];return b&&!(a&&a.t>b.t)?b:a};
+const recs=()=>[...new Set([...Object.keys(R),...Object.keys(RM)])].map(rget).filter(r=>r&&!r.x);
+const setR=(id,ch)=>{const o=rget(id)||{};RM[id]={...o,id,...ch,t:Math.max(Math.floor(Date.now()/1000),(o.t||0)+1)};LS.set('rmine',RM);build();laterR()};
+const days=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
+const words=s=>U(s||'').replace(/['’]/g,'').split(/[^A-Z0-9]+/).filter(w=>w.length>2&&!/^(THE|AND|INC|LLC|STORE|MARKET)$/.test(w));
+const alike=(a,b)=>{const w=words(b);return words(a).some(x=>w.includes(x))};
+const linkR=()=>{RC={};LOST={};OPEN=[];const first=D.months[0].from;
+ for(const r of recs()){if(r.k==='x'){if(BY[r.c])LOST[r.c]=1;continue}if(r.c&&BY[r.c])(RC[r.c]=RC[r.c]||[]).push(r);else if(!r.c||!(r.cd<first))OPEN.push(r)}
+ OPEN.sort((a,b)=>a.d<b.d?1:-1);
+ for(const c of C){const r=(RC[c.id]||[])[0];c.nn=r&&!gift(c)?r.s:c.n}};
+/* how well a receipt fits a charge: 90 and up is the same amount at the right time */
+const fit=(r,c)=>{const dd=days(c.d,r.d),da=Math.round((c.a-r.a)*100)/100;if(c.a<=0||dd<-1||dd>(c.k===1?4:8))return 0;
+ if(da===0)return 100-Math.abs(dd);if(da<0)return 0;
+ if(/\bATM\b/.test(c.s)||/^ATM/i.test(c.l))return da<=8?70-dd:0;
+ if(dd<=2&&da<=r.a*.35&&(alike(r.s,c.n)||(da>=r.a*.1&&/^(ENTERTAINMENT|ML|FOOD)$/i.test(c.l))))return 60-dd;return 0};
+const bare=c=>!RC[c.id]&&!LOST[c.id];
+const fits=r=>C.filter(bare).map(c=>[fit(r,c),c]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+const sure=r=>C.some(c=>bare(c)&&fit(r,c)>=90);
+const near=(r,c)=>Math.abs(c.a-r.a)/Math.max(r.a,5)+Math.abs(days(c.d,r.d))/6;
+/* charges that should have a receipt: card, debit card and ATM, not automatic bills or transfers. Starts with January 2027. */
+const wants=c=>{if(month(c.m).from<'2026-12-11'||c.a<=0||!bare(c)||['util','subs','loan','cell','move'].includes((LAB[U(c.l)]||{}).g))return false;return c.k===1||/\bATM\b/.test(c.s)||(/ [A-Z]{2}$/.test(c.s)&&!/TRANSFER|ZELLE|VENMO|DEPOSIT|PAYMENT|\b(CCD|PPD|WEB|TEL)\b/.test(c.s))};
+const who=()=>{const n=(app?.getActiveAccount()?.name||'').trim().split(/\s+/)[0];return[G[6].n,G[7].n].find(x=>x&&n&&U(x).slice(0,3)===U(n).slice(0,3))||n||'Me'};
+/* pictures wait on the phone until they are safely in OneDrive */
+const idb=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('bms',1);o.onupgradeneeded=()=>o.result.createObjectStore('pics');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('pics',m),q=f(t.objectStore('pics'));t.oncomplete=()=>{o.result.close();ok(q.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
+const pics={put:(id,b)=>idb('readwrite',s=>s.put(b,id)),get:id=>idb('readonly',s=>s.get(id)),del:id=>idb('readwrite',s=>s.delete(id)),keys:()=>idb('readonly',s=>s.getAllKeys())};
+const camel=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').split(/[^A-Za-z0-9]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join('').slice(0,40);
+const fname=r=>[r.d.replace(/-/g,''),camel(r.s)||'Receipt',camel(r.n||(r.l?nm(r.l,r.c&&BY[r.c]?BY[r.c].m:D.current):'')),camel(r.w)].filter(Boolean).join('_');
+async function upload(r,blob){
+ const base=r.f.replace(/\.jpg$/,'');let made=false;
+ for(let n=1;n<60;n++){const f=base+(n>1?'_'+n:'')+'.jpg',q=await graph('Receipts/'+encodeURIComponent(f)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:blob});
+  if(q.ok)return f;if(q.status===409)continue;
+  if(q.status===404&&!made){made=true;const t=await token();await fetch(FOLDER.slice(0,-1)+':/children',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({name:'Receipts',folder:{}})});n--;continue}
+  throw Error('OneDrive answered '+q.status)}
+ throw Error('too many receipts with that name')}
+async function readR(){
+ const i=await graph('receipts.json');if(i.status===404)return{tag:null,map:{}};if(!i.ok)throw Error('OneDrive answered '+i.status);
+ const tag=(await i.json()).eTag,r=await graph('receipts.json:/content');if(!r.ok)throw Error('OneDrive answered '+r.status);
+ const j=JSON.parse(await r.text()),map={};for(const x of j.receipts)if(x.id&&!(map[x.id]&&map[x.id].t>=x.t))map[x.id]=x;return{tag,map}}
+const unsentR=()=>Object.values(RM).filter(x=>!PEND.has(x.id)&&!(R[x.id]&&R[x.id].t>=x.t));
+const keepR=()=>{for(const id in RM)if(R[id]&&R[id].t>=RM[id].t)delete RM[id];LS.set('rmine',RM)};
+async function syncR(){
+ for(const id of await pics.keys()){const r=rget(id);PEND.add(id);if(!r||r.x){await pics.del(id);PEND.delete(id);continue}
+  const f=await upload(r,await pics.get(id)),now=rget(id);RM[id]={...now,f,t:now.t+1};LS.set('rmine',RM);await pics.del(id);PEND.delete(id)}
+ for(let n=0;n<4;n++){
+  const f=await readR();R=f.map;const mine=unsentR();if(!mine.length){keepR();return}
+  const all={...R};for(const x of mine)all[x.id]=x;
+  const body='{"v":1,"receipts":[\n'+Object.values(all).map(ascii).join('\n,')+'\n]}\n';
+  const r=await graph('receipts.json:/content'+(f.tag?'':'?@microsoft.graph.conflictBehavior=fail'),{method:'PUT',headers:{'Content-Type':'text/plain',...(f.tag?{'If-Match':f.tag}:{})},body});
+  if(r.ok){R=all;keepR();LS.set('rcp',R);return}
+  if(r.status!==412&&r.status!==409)throw Error('OneDrive answered '+r.status);
+  await new Promise(z=>setTimeout(z,300+Math.random()*700))}
+ throw Error('someone else is saving')}
+let rRun=null,rt;
+const sendR=()=>rRun||(rRun=syncR().then(()=>true,()=>false).finally(()=>{rRun=null;if(D){build();if(!$('#dlg').open&&document.activeElement?.id!=='q')draw(1)}}));
+const waitR=()=>PEND.size+unsentR().length;
+const laterR=(ms=1200)=>{clearTimeout(rt);rt=setTimeout(async()=>{if(!await sendR())laterR(30000);else if(waitR())laterR()},ms)};
+/* reading a receipt, all on the phone */
+let eye=null;
+const reader=()=>eye||(eye=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tesseract.min.js';s.onload=ok;s.onerror=()=>no(Error('reader'));document.head.append(s)});
+ const u=f=>new URL(f,location.origin+'/').href;return Tesseract.createWorker('eng',1,{workerPath:u('worker.min.js'),workerBlobURL:false,corePath:u('tesseract-core-simd-lstm.wasm.js'),langPath:location.origin,gzip:true})})().catch(e=>{eye=null;throw e}));
+/* finds the paper, evens out shadows and creases */
+const tidy=(im,W,even)=>{const iw=im.width,ih=im.height,t=document.createElement('canvas');t.width=120;t.height=Math.max(1,Math.round(120*ih/iw));const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(im,0,0,t.width,t.height);
+ const p=tx.getImageData(0,0,t.width,t.height).data,L=[],h=Array(256).fill(0);for(let j=0;j<p.length;j+=4){const v=.3*p[j]+.59*p[j+1]+.11*p[j+2];L.push(v);h[v|0]++}
+ let sum=0,wB=0,sB=0,best=0,th=128;h.forEach((c,v)=>sum+=c*v);for(let v=0;v<256;v++){wB+=h[v];const wF=L.length-wB;if(!wB)continue;if(!wF)break;sB+=v*h[v];const q=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(q>best){best=q;th=v}}
+ let bs=0,be=120,bl=0,s=-1;for(let x=0;x<=120;x++){let c=0;if(x<120)for(let y=0;y<t.height;y++)if(L[y*120+x]>th)c++;if(c/t.height>.35){if(s<0)s=x}else if(s>=0){if(x-s>bl){bl=x-s;bs=s;be=x}s=-1}}
+ if(bl<24){bs=0;be=120}bs=Math.max(0,bs-2);be=Math.min(120,be+2);
+ const sx=bs/120*iw,sw=(be-bs)/120*iw,k=Math.min(W/sw,5200/ih),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(ih*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,sx,0,sw,ih,0,0,c.width,c.height);
+ const w=c.width,H=c.height,I=x.getImageData(0,0,w,H),q=I.data,g=new Float32Array(w*H);for(let j=0;j<g.length;j++)g[j]=.3*q[4*j]+.59*q[4*j+1]+.11*q[4*j+2];
+ const S=new Float64Array((w+1)*(H+1)),R0=Math.round(w/25);for(let y=0;y<H;y++){let r=0;for(let u=0;u<w;u++){r+=g[y*w+u];S[(y+1)*(w+1)+u+1]=S[y*(w+1)+u+1]+r}}
+ for(let y=0;y<H;y++){const t0=Math.max(0,y-R0),b0=Math.min(H,y+R0+1);for(let u=0;u<w;u++){const a=Math.max(0,u-R0),e=Math.min(w,u+R0+1),m=(S[b0*(w+1)+e]-S[t0*(w+1)+e]-S[b0*(w+1)+a]+S[t0*(w+1)+a])/((e-a)*(b0-t0)),j=4*(y*w+u);q[j]=q[j+1]=q[j+2]=even?Math.min(255,g[y*w+u]/m*215):g[y*w+u]}}
+ x.putImageData(I,0,0);return c};
+const MO='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
+const understand=(texts,today=iso())=>{const lines=texts.flatMap(t=>t.split('\n')).map(s=>s.trim()).filter(Boolean),am={},dt={};
+ const money=s=>[...s.matchAll(/(?<![\d.,\/])(\d{1,3}(?:,\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?![\d\/%])/g)].map(m=>+(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0&&v<20000);
+ const add=(v,n)=>am[v]=(am[v]||0)+n;
+ lines.forEach((s,i)=>{const u=U(s);if(/SAV|COUPON|POINT|SOLD|ITEMS|CHANGE|DISCOUNT|SUB ?TOTAL|S.{0,2}G? ?TOTAL|\bTAX\b|SUGGEST|\d ?%|REWARD|AVAILABLE|EARNED/.test(u)&&!/BALANCE DUE|AMOUNT DUE|GRAND TOTAL/.test(u))return;
+  const n=/BALANCE DUE|AMOUNT DUE|GRAND TOTAL|TOTAL DUE|AMOUNT PAID|TOTAL PAID/.test(u)?5:/T[O0]TAL|BALANCE/.test(u)?4:/\bVISA\b|MASTERCARD|\bAMEX\b|\bDEBIT\b|\bCREDIT\b|WITHDRAW|DISPENSED|AMOUNT|\bSALE\b|PURCHASE/.test(u)?3:0;if(!n)return;
+  let v=money(s);if(!v.length&&lines[i+1]&&!/[A-Z]{4}/.test(U(lines[i+1]))){v=money(lines[i+1]);if(v.length)add(v[v.length-1],n-2)}else if(v.length)add(v[v.length-1],n)});
+ const day=(y,m,d)=>{y=+y;m=+m;d=+d;if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return;const md=`-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,s=y+md,n=days(today,s);if(y>=2000&&n>400){const g=+today.slice(0,4),s2=(g+md>today?g-1:g)+md;dt[s2]=(dt[s2]||0)+.3}else if(n>=-1&&n<=400)dt[s]=(dt[s]||0)+1+(n<=60?.5:0)};
+ for(const s of lines){const u=U(s);for(const m of u.matchAll(/(?<!\d)(\d{1,2})\s?[\/\-.]\s?(\d{1,2})\s?[\/\-.]\s?(20\d{2}|\d{2})(?!\d)/g))day(m[3],m[1],m[2]);for(const m of u.matchAll(/(20\d{2})-(\d{1,2})-(\d{1,2})/g))day(m[1],m[2],m[3]);
+  const M=MO.join('|');for(const m of u.matchAll(new RegExp(`\\b(${M})[A-Z]*\\.? ?(\\d{1,2})(?:ST|ND|RD|TH)?,? ?'?(20\\d{2}|\\d{2})\\b`,'g')))day(m[3],MO.indexOf(m[1])+1,m[2]);for(const m of u.matchAll(new RegExp(`(\\d{1,2})[ \\-]?(${M})[A-Z]*[ \\-,]*(20\\d{2}|\\d{2})\\b`,'g')))day(m[3],MO.indexOf(m[2])+1,m[1])}
+ const d=(Object.entries(dt).sort((a,b)=>b[1]-a[1])[0]||[])[0]||'';
+ /* an amount that is also a charge from that week is almost certainly the total */
+ const seen=new Set(lines.flatMap(money));for(const c of C)if(bare(c)&&c.a>1&&seen.has(c.a)&&(d?Math.abs(days(c.d,d))<=3:days(today,c.d)<=30))add(c.a,am[c.a]?4:2);
+ const top=Object.entries(am).sort((a,b)=>b[1]-a[1]||b[0]-a[0]),a=top.length?+top[0][0]:0;
+ /* store: one you have used before, or the first line that looks like a name */
+ const all=' '+words(lines.join(' ')).join(' ')+' ',cnt={};
+ for(const c of C){if(c.s==='Gift'||/TRANSFER|PAYMENT|CHECK|DEPOSIT|CHASE|\b(CCD|PPD|WEB|TEL|ACH)\b/.test(c.s)||['move','util','loan'].includes((LAB[U(c.l)]||{}).g)||cnt[c.n]!==undefined)continue;const w=words(c.n);if(!w.length)continue;const full=' '+w.join(' ')+' ',n=all.split(full).length-1,one=w[0].length>=5&&!/^(COLUMBUS|WESTERVILLE|ORANGE|LEWIS|OHIO|UNITED|AMERICAN|DELAWARE|PURCHASE|CREDIT|ONLINE|POLARIS|SPECIAL|FRESH|CENTER|GREAT|HOUSE)$/.test(w[0])&&(all.split(' '+w[0]+' ').length-1||(w[0].length>5&&all.includes(w[0].replace(/S$/,''))?1:0));cnt[c.n]=n?n+w.length*2:one||0}
+ const known=Object.entries(cnt).filter(x=>x[1]).sort((x,y)=>y[1]-x[1])[0];
+ const line=lines.slice(0,9).find(s=>{const l=s.replace(/[^A-Za-z]/g,'');return l.length>=4&&l.length/s.replace(/\s/g,'').length>.75&&s.split(/\s+/).some(w=>/^[A-Za-z'’&]{4,}$/.test(w))&&!/\b(st|street|rd|road|ave|avenue|dr|drive|blvd|pl|place|pkwy|parkway|ln|lane|hwy)\b\.?|phone|welcome|thank|receipt|store|cashier|visa|mastercard|debit|credit|card|entry|method|approved|purchase|auth|total|tax|issuer|\b[A-Z]{2} ?\d{5}/i.test(s)});
+ const nice=s=>s.replace(/[^A-Za-z0-9&'’ .\-]/g,' ').replace(/\s+/g,' ').trim().replace(/^(\S\s)+|(\s\S)+$/g,'').replace(/[A-Za-z'’]+/g,w=>w.length>3||w!==U(w)?w[0].toUpperCase()+w.slice(1).toLowerCase():w).slice(0,40);
+ return{d,a,s:known?known[0]:line?nice(line):'',strong:!!top.length&&top[0][1]>=4}};
+async function read(q){
+ q.busy=true;q.err='';formR();
+ try{const w=await reader();if(Q!==q)return;
+  for(const im of q.imgs)if(im.text===undefined)im.text=(await w.recognize(tidy(im.cv,1000,1))).data.text;
+  let g=understand(q.imgs.map(i=>i.text));
+  if(!g.d||!g.a||!g.strong){for(const im of q.imgs)if(im.text2===undefined)im.text2=(await w.recognize(tidy(im.cv,1300,0))).data.text;const h=understand(q.imgs.flatMap(i=>[i.text,i.text2]));g={d:g.d||h.d,a:h.a||g.a,s:g.s||h.s}}
+  const own=q.c&&BY[q.c],same=own||(g.a&&(x=>x.length===1&&x[0])(C.filter(c=>bare(c)&&c.k===1&&c.a===g.a&&days(iso(),c.d)<=45&&(!g.d||Math.abs(days(c.d,g.d))<=4))));let guess='';
+  if(same&&!g.s&&!gift(same))g.s=same.n;if(same&&!g.d){g.d=same.d;guess='date'}if(own&&!g.a){g.a=own.a;guess='total'}
+  if(!q.t.s&&g.s)q.s=g.s;if(!q.t.d&&g.d)q.d=g.d;if(!q.t.a&&g.a)q.a=g.a.toFixed(2);q.miss=[!q.s&&'store',(!g.d||guess==='date')&&!q.t.d&&'date',(!q.a||guess==='total')&&!q.t.a&&'total'].filter(Boolean)}
+ catch(e){q.err=1}
+ q.busy=false;if(Q===q)formR()}
+const shot=async f=>{const u=URL.createObjectURL(f),i=new Image();i.src=u;await i.decode();const k=Math.min(1,2400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return{cv:c,url:c.toDataURL('image/jpeg',.6)}};
+const join=async im=>{const one=im.length===1,W=one?im[0].cv.width:Math.min(1400,...im.map(i=>i.cv.width)),hs=im.map(i=>Math.round(i.cv.height*W/i.cv.width)),T=hs.reduce((a,b)=>a+b,0),k=Math.min(1,15500/T,Math.sqrt(15e6/(W*T))),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(T*k);const x=c.getContext('2d');let y=0;im.forEach((i,n)=>{x.drawImage(i.cv,0,Math.round(y*k),c.width,Math.ceil(hs[n]*k));y+=hs[n]});
+ for(const q of[.8,.65,.5]){const b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));if(b&&(b.size<3.8e6||q===.5))return b}};
+/* sheets */
+const sheet=h=>{const d=$('#dlg');d.innerHTML=`<div class="sh">${h}</div>`;d.dataset.id='';if(!d.open)d.showModal();d.scrollTop=0};
+const hd=(t,a='close')=>`<div class="hd"><h2>${t}</h2><button class="x" data-a="${a}">${a==='drop'?'Cancel':'Close'}</button></div>`;
+const cam=(t,cls='go',more='capture="environment"')=>`<label class="${cls}">${t}<input class="fi" type="file" accept="image/*" ${more}></label>`;
+const labs=sel=>{const n={};for(const c of C)if(c.l)n[c.l]=(n[c.l]||0)+1;const U8=Object.keys(n).sort((a,b)=>n[b]-n[a]).filter(l=>(LAB[U(l)]||{}).g!=='move').slice(0,8),o=l=>`<option value="${esc(l)}" ${sel&&U(l)===U(sel)?'selected':''}>${esc(nm(l,D.current))}</option>`,by={};
+ for(const x of Object.values(LAB))if(x.l&&!/\(credit/i.test(x.l)){const g=x.g==='cash'?'Accruals':(gof(x.g)||{n:'Other'}).n;(by[g]=by[g]||[]).push(x.l)}const top=sel&&!U8.some(l=>U(l)===U(sel))?[sel,...U8]:U8;
+ return`<option value="">No label yet</option><optgroup label="Used most">${top.map(o).join('')}</optgroup>`+Object.entries(by).map(([g,l])=>{const m=l.filter(x=>!top.some(y=>U(y)===U(x)));return m.length?`<optgroup label="${esc(g)}">${m.map(o).join('')}</optgroup>`:''}).join('')};
+const formR=()=>{const q=Q,last=q.imgs[q.imgs.length-1],y=$('#dlg').open?$('#dlg').scrollTop:0;
+ if(!q.imgs.length&&!q.id)return sheet(hd('Add receipt','drop')+`${q.c?`<p class="hint">For ${esc(BY[q.c].nn)}, ${m2(BY[q.c].a)}</p>`:''}<div class="stack">${cam('Take a picture')}${cam('Choose from photos','btn big2','multiple')}</div><p class="hint" style="margin-top:14px">Long receipt? Take the top first. You can add more pictures after that.</p>`);
+ const f=(k,l,h)=>`<label class="fld"><span>${l}${(q.miss||[]).includes(k)?' <em>please check</em>':''}</span>${h}</label>`;
+ sheet(hd(q.id?'Edit receipt':'Check the receipt','drop')+(q.imgs.length?`<div class="shots">${q.imgs.map((i,n)=>`<span><img src="${i.url}" alt="Picture ${n+1}">${q.imgs.length>1?`<button data-a="cut" data-v="${n}" aria-label="Remove picture ${n+1}">×</button>`:''}</span>`).join('')}</div>`:'')
+ +`<p class="hint" role="status">${q.busy?'<i class="spin"></i>Reading the receipt. You can type while it works.':q.err?"The reader couldn't load. Please type the details.":q.id?'':(q.miss||[]).length?`I couldn't read the ${q.miss.join(' or the ')} for sure. Please check.`:'Check these before you save.'}</p>`
+ +f('store','Store',`<input class="srch" data-q="s" value="${esc(q.s)}" autocomplete="off">`)+`<div class="pair">${f('date','Date',`<input class="srch" type="date" data-q="d" value="${q.d}" max="${iso()}">`)}${f('total','Total paid',`<input class="srch" inputmode="decimal" data-q="a" value="${esc(q.a)}" placeholder="0.00">`)}</div>`
+ +f('n','Short description (optional)',`<input class="srch" data-q="n" value="${esc(q.n)}" maxlength="40" autocomplete="off">`)+f('l','Label (optional)',`<select class="srch" data-q="l">${labs(q.l)}</select>`)
+ +(q.bad?`<p class="bad" role="alert">${q.bad}</p>`:'')+`<div class="stack"><button class="go" data-a="saveR">${q.saving?'Saving…':'Save receipt'}</button></div>`
+ +(q.id?'':`<h2 style="font-size:17px;margin-top:24px">Long receipt?</h2><p class="hint">Start the next picture with the last few lines of this one:</p><div class="tail"><img src="${last.url}" alt="Bottom of the last picture"></div><div class="stack">${cam('Add another photo','btn big2')}${cam('Choose from photos','btn plain','multiple')}</div>`));$('#dlg').scrollTop=y};
+const rRow=(r,a='rs',l='')=>`<button class="row ch" data-a="${a}" data-v="${r.id}" ${l?`data-l="${l}"`:''}><b>${esc(r.s)}</b><span class="r num">${m2(r.a)}</span><small>${day(r.d)}${r.w?', '+esc(r.w):''}${PEND.has(r.id)?', waiting to upload':''}</small><span class="r">${!r.c&&a==='rs'&&sure(r)?'<span class="tag" style="--c:#ffd23f">Possible match</span>':r.l?chip(r.l,D.current):''}</span></button>`;
+const cRow=(c,rid)=>`<button class="row ch" data-a="as" data-v="${rid}" data-l="${c.id}"><b>${esc(c.n)}</b><span class="r num">${m2(c.a)}</span><small>${day(c.d)}, ${c.k===1?'card':'checking'}</small><span class="r">${chip(c.l,c.m)}</span></button>`;
+const rSheet=(id,msg='')=>{const r=rget(id),c=BY[r.c],F1=c?[]:fits(r),amt=x=>Math.abs(x.a-r.a)<.005?'':/\bATM\b/.test(x.s)||/^ATM/i.test(x.l)?'an ATM fee':'a tip',why=F1[0]&&amt(F1[0]);
+ sheet(hd(`${esc(r.s)}, ${m2(r.a)}`)+`<p class="hint">${msg?`<b style="color:var(--ink);font-weight:600">${msg}</b><br>`:''}${day(r.d)}${r.n?', '+esc(r.n):''}${r.w?'. Picture by '+esc(r.w):''}${PEND.has(id)?'. Waiting to upload':''}${r.l?`<br>${chip(r.l,D.current)}`:''}</p><div class="stack"><button class="btn big2" data-a="view" data-v="${id}">View receipt</button></div>`
+ +(c?`<h2>On this charge</h2>${chRow(c)}<button class="btn plain" data-a="off" data-v="${id}">Take it off this charge</button>`
+ :`${r.c?'<p class="hint">Its charge changed in Excel, so please pick it again.</p>':''}<h2>${F1.length?(F1.length>1?'Possible matches':'Possible match'):'No matching charge yet'}</h2><p class="hint">${F1.length?`Tap the charge to put this receipt on it.${why?` The charge is higher, which could be ${why}.`:''}`:"It will wait under Open. When the charge comes in from Excel, it shows up here."}</p>${F1.slice(0,4).map(x=>cRow(x,id)).join('')}<button class="btn plain" data-a="pickC" data-v="${id}">Choose a charge myself</button>`)
+ +`<div class="two"><button class="btn" data-a="editR" data-v="${id}">Edit details</button><button class="btn" data-a="delR" data-v="${id}">Delete receipt</button></div>`)};
+/* the receipt part of a charge's sheet */
+const rcPart=c=>{const L=RC[c.id]||[];return L.length?L.map(r=>`<div class="two"><button class="btn" data-a="view" data-v="${r.id}">View receipt</button><button class="btn" data-a="rs" data-v="${r.id}">Receipt details</button></div>`).join(''):LOST[c.id]?`<div class="two"><button class="btn" disabled>Receipt lost</button><button class="btn" data-a="found" data-v="${c.id}">Undo</button></div>`
+ :`<div class="two"><button class="btn" data-a="addR" data-v="${c.id}">Add receipt</button>${OPEN.length?`<button class="btn" data-a="pickR" data-v="${c.id}">Find receipt</button>`:`<button class="btn" data-a="lost" data-v="${c.id}">Mark as lost</button>`}</div>${OPEN.length?`<button class="btn plain" data-a="lost" data-v="${c.id}">Mark receipt as lost</button>`:''}`};
+const receipts=()=>{const miss=C.filter(wants),done=recs().filter(r=>r.k!=='x'&&!OPEN.includes(r)).sort((a,b)=>a.d<b.d?1:-1),t=S.rt||'open',L=t==='open'?OPEN.map(r=>rRow(r)):t==='miss'?miss.slice(0,S.more).map(chRow):done.slice(0,S.more).map(r=>rRow(r));
+ return`<header><div class="in"><div class="mon" style="justify-content:center"><h1>Receipts<small>${OPEN.length} open, ${miss.length} charge${miss.length===1?'':'s'} without one</small></h1></div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['open','Open'],['miss','Missing'],['done','Assigned']].map(([v,n])=>`<button data-a="rtab" data-v="${v}" aria-pressed="${t===v}">${n}</button>`).join('')}</div></div></header><main class="in"><div class="stack" style="margin:0 0 14px"><button class="go" data-a="addR">Add receipt</button></div><p class="hint">${t==='open'?'Receipts that aren\'t on a charge yet.':t==='miss'?'Card, debit and ATM charges with no receipt, starting December 11. Bills that pay themselves are left out.':'Receipts that are on a charge.'}</p>${L.join('')||`<p class="hint">${t==='open'?'None right now.':t==='miss'?'Every charge has its receipt.':'None yet.'}</p>`}${(t==='miss'?miss:t==='done'?done:[]).length>S.more?'<button class="btn plain" data-a="moreR">Show more</button>':''}</main>`};
+const assign=(rid,cid,how)=>{const r=rget(rid),c=BY[cid],old={c:r.c||'',cd:r.cd||''},was=c.l,differ=r.l&&U(r.l)!==U(c.l);
+ if(differ&&c.l&&!c.r&&!how)return sheet(hd('Which label?')+`<p class="hint">This charge already has a label, and the receipt has a different one.</p><div class="stack"><button class="btn big2" data-a="as" data-v="${rid}" data-l="${cid}" data-h="keep">Keep ${esc(nm(c.l,c.m))}</button><button class="btn big2" data-a="as" data-v="${rid}" data-l="${cid}" data-h="use">Use ${esc(nm(r.l,c.m))}</button></div>`);
+ const use=r.l&&how!=='keep'&&(differ||c.r);setR(rid,{c:cid,cd:c.d});if(use)put(cid,r.l);
+ S.undo={fn:()=>{setR(rid,old);if(use)put(cid,was)}};$('#dlg').close();draw(1);toast('Receipt is on '+(gift(c)?'the gift':c.n),1)};
+async function saveR(){const q=Q,a=Math.round(parseFloat(String(q.a).replace(/[$,\s]/g,''))*100)/100;if(q.saving)return;
+ q.bad=!q.s.trim()?'Please type the store.':!/^\d{4}-\d\d-\d\d$/.test(q.d)?'Please pick the date.':!(a>0)?'Please type the total.':'';if(q.bad)return formR();
+ const r={k:'r',d:q.d,s:q.s.trim(),a,l:q.l,n:q.n.trim()};
+ if(q.id){setR(q.id,r);const id=q.id;Q=null;return rSheet(id,'Saved')}
+ q.saving=1;formR();
+ try{const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),b=await join(q.imgs);Object.assign(r,{w:who(),c:'',cd:'',at:Math.floor(Date.now()/1000)});r.f=fname(q.c?{...r,c:q.c}:r)+'.jpg';
+  await pics.put(id,b);PEND.add(id);setR(id,r);Q=null;if(q.c&&BY[q.c])return assign(id,q.c);rSheet(id,'Receipt saved');draw(1)}
+ catch(e){q.saving=0;q.bad="The picture couldn't be saved on this phone. Please try again.";formR()}}
+async function view(id){const r=rget(id),d=$('#pic');d.innerHTML='<button class="x" data-a="shut">Close</button><p>Getting the picture…</p>';d.showModal();
+ try{let b=PEND.has(id)&&await pics.get(id);if(!b){const q=await graph('Receipts/'+encodeURIComponent(r.f)+':/content');if(!q.ok)throw Error(q.status===404?'gone':'x');b=await q.blob()}
+  if(!d.open)return;const u=URL.createObjectURL(b);d.innerHTML=`<button class="x" data-a="shut">Close</button><img src="${u}" alt="Receipt from ${esc(r.s)}" data-a="zoom">`;d.onclose=()=>URL.revokeObjectURL(u)}
+ catch(e){if(d.open)d.querySelector('p').textContent=e.message==='gone'?'This picture is no longer in the Receipts folder.':"I couldn't get the picture. Check your connection and try again."}}
 /* ---- taps ---- */
 const put=(id,l)=>{MINE[id]={l,t:Math.max(Math.floor(Date.now()/1000),(F[id]?.t||0)+1,(MINE[id]?.t||0)+1,D.charges.find(c=>c.id===id).t+1)};LS.set('mine',MINE);build();later()};
 const A={nav:v=>{S.v=v;S.g=S.it=null;draw()},g:v=>{S.g=v;S.it=null;history.pushState(0,'');draw()},it:v=>{S.it=v;history.pushState(0,'');draw()},back:()=>history.back(),
-mo:v=>{S.m=D.months[D.months.indexOf(month())+ +v].m;draw(1)},tab:v=>{S.tab=v;S.more=80;draw()},more:()=>{S.more+=150;$('#res').innerHTML=found()},yr:v=>{S.pick=+v;draw(1)},skip:v=>{S.skip.push(v);draw()},edit,close:()=>$('#dlg').close(),
+mo:v=>{S.m=D.months[D.months.indexOf(month())+ +v].m;draw(1)},tab:v=>{S.tab=v;S.more=80;draw()},more:()=>{S.more+=150;$('#res').innerHTML=found()},yr:v=>{S.pick=+v;draw(1)},skip:v=>{S.skip.push(v);draw()},edit,close:()=>{$('#dlg').close()},shut:()=>$('#pic').close(),zoom:(v,e)=>e.classList.toggle('z'),
+rtab:v=>{S.rt=v;S.more=80;draw()},moreR:()=>{S.more+=150;draw(1)},addR:v=>{const c=v&&BY[v];Q={imgs:[],t:{},s:'',d:'',a:'',n:'',l:c&&!c.r?c.l:'',c:c?v:''};formR();reader().catch(()=>{})},
+drop:(v,e)=>{if(Q&&Q.imgs.length&&!e.dataset.sure){e.dataset.sure=1;e.textContent='Discard picture?';return}const id=Q&&Q.id;Q=null;if(id)rSheet(id);else $('#dlg').close()},cut:v=>{Q.imgs.splice(+v,1);read(Q)},saveR,view,rs:v=>rSheet(v),
+editR:v=>{const r=rget(v);Q={id:v,imgs:[],t:{s:1,d:1,a:1},s:r.s,d:r.d,a:r.a.toFixed(2),n:r.n||'',l:r.l||'',c:''};formR()},
+delR:(v,e)=>{if(!e.dataset.sure){e.dataset.sure=1;e.textContent='Tap again to delete';return}const r=rget(v);setR(v,{x:1});if(PEND.has(v))pics.del(v).then(()=>PEND.delete(v));else graph('Receipts/'+encodeURIComponent(r.f),{method:'DELETE'}).catch(()=>{});$('#dlg').close();draw(1);toast('Receipt deleted')},
+as:(v,e)=>assign(v,e.dataset.l,e.dataset.h),off:v=>{const r=rget(v);setR(v,{c:'',cd:''});S.undo={fn:()=>setR(v,{c:r.c,cd:r.cd})};$('#dlg').close();draw(1);toast('Receipt is back under Open',1)},
+pickC:v=>{const r=rget(v);sheet(hd('Which charge?')+`<p class="hint">${esc(r.s)}, ${m2(r.a)}, ${day(r.d)}. Closest amounts and dates first.</p>`+C.filter(c=>bare(c)&&c.a>0&&Math.abs(days(c.d,r.d))<=60).sort((a,b)=>near(r,a)-near(r,b)).slice(0,40).map(c=>cRow(c,v)).join(''))},
+pickR:v=>{const c=BY[v];sheet(hd('Which receipt?')+`<p class="hint">For ${esc(gift(c)?'Gift':c.n)}, ${m2(c.a)}, ${day(c.d)}. Tap a receipt to see it first.</p>`+[...OPEN].sort((a,b)=>near(a,c)-near(b,c)).slice(0,40).map(r=>`${rRow(r,'view')}<button class="btn plain" style="margin:0 0 8px" data-a="as" data-v="${r.id}" data-l="${v}">Use this receipt</button>`).join(''))},
+lost:v=>{setR('x'+v,{k:'x',c:v,cd:BY[v].d,x:0});S.undo={fn:()=>setR('x'+v,{x:1})};$('#dlg').close();draw(1);toast('Marked as lost',1)},found:v=>{setR('x'+v,{x:1});edit(v)},
 set:(v,e)=>{const c=BY[v],l=e.dataset.l,n=gift(c)?'Gift':c.n;S.undo={id:v,l:c.l,mine:MINE[v]};put(v,l);if($('#dlg').open)$('#dlg').close();draw(S.v!=='label'||S.tab==='all');toast(l?`${n}: ${nm(l,c.m)}`:`${n} left blank`,1)},
-undo:()=>{const u=S.undo;if(u){if(F[u.id]&&MINE[u.id]&&F[u.id].t>=MINE[u.id].t)put(u.id,u.l);else{if(u.mine)MINE[u.id]=u.mine;else delete MINE[u.id];LS.set('mine',MINE);build()}}$('#toast').hidden=true;draw(1)},
+undo:()=>{const u=S.undo;if(u&&u.fn)u.fn();else if(u){if(F[u.id]&&MINE[u.id]&&F[u.id].t>=MINE[u.id].t)put(u.id,u.l);else{if(u.mine)MINE[u.id]=u.mine;else delete MINE[u.id];LS.set('mine',MINE);build()}}$('#toast').hidden=true;draw(1)},
 refresh:()=>{if(!D)splash('Getting your numbers…');refresh(true)},in:()=>app.loginRedirect({scopes:SCOPES}).catch(e=>splash("Sign-in didn't work. "+e.message,'Try again','in')),reload:()=>location.reload(),
-out:async()=>{if(unsent().length&&!await send())return;LS.del('data');LS.del('mine');await app.clearCache({account:app.getActiveAccount()});location.reload()}};
-document.addEventListener('click',e=>{if(e.target===$('#dlg'))return $('#dlg').close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
-addEventListener('popstate',()=>{if($('#dlg').open)$('#dlg').close();if(S.it!=null)S.it=null;else S.g=null;draw()});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;S.more=80;$('#res').innerHTML=found()}if(t.id==='lq')$('#lo').innerHTML=opts(BY[$('#dlg').dataset.id],t.value)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(app?.getActiveAccount()&&Date.now()-lastLoad>60000)refresh()}else if(D&&unsent().length){clearTimeout(pt);send()}});
+out:async()=>{if(unsent().length&&!await send())return;if(waitR()&&!await sendR())return toast('Some receipts are still waiting to upload. Try again when you have a signal.');LS.del('data');LS.del('mine');LS.del('rcp');LS.del('rmine');await app.clearCache({account:app.getActiveAccount()});location.reload()}};
+document.addEventListener('click',e=>{if(e.target===$('#dlg'))return Q?0:$('#dlg').close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+addEventListener('popstate',()=>{if($('#pic').open)return $('#pic').close();if($('#dlg').open&&!Q)$('#dlg').close();if(S.it!=null)S.it=null;else S.g=null;draw()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;S.more=80;$('#res').innerHTML=found()}if(t.id==='lq')$('#lo').innerHTML=opts(BY[$('#dlg').dataset.id],t.value);if(Q&&t.dataset.q){Q[t.dataset.q]=t.value;Q.t[t.dataset.q]=1}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file'||!Q||!t.files.length)return;const q=Q;try{for(const f of t.files)q.imgs.push(await shot(f))}catch{q.bad="That picture couldn't be opened. Please try another."}if(q.imgs.length)read(q);else formR()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(app?.getActiveAccount()&&Date.now()-lastLoad>60000)refresh()}else if(D){if(unsent().length){clearTimeout(pt);send()}if(waitR())sendR()}});
 addEventListener('online',()=>{if(app?.getActiveAccount())refresh()});
 (async()=>{
  try{
   splash('Opening…');
+  try{(await pics.keys()).forEach(k=>PEND.add(k))}catch{}
   app=await msal.createStandardPublicClientApplication({auth:{clientId:CLIENT_ID,authority:'https://login.microsoftonline.com/consumers',redirectUri:location.origin+'/',postLogoutRedirectUri:location.origin+'/'},cache:{cacheLocation:'localStorage'}});
   const back=await app.handleRedirectPromise(),account=back?.account||app.getActiveAccount()||app.getAllAccounts()[0];
   if(!account)return splash('See what you have left before you buy.','Sign in with Microsoft','in');
   app.setActiveAccount(account);const c=LS.get('data');
-  if(good(c?.D)){D=c.D;F=c.F||{};S.m=D.current;try{build();draw()}catch{D=null}}
+  if(good(c?.D)){D=c.D;F=c.F||{};R=LS.get('rcp')||{};S.m=D.current;try{build();draw()}catch{D=null}}
   if(!D)splash('Getting your numbers…');
   await refresh();
  }catch(e){splash("Something went wrong. "+e.message,'Try again','reload')}

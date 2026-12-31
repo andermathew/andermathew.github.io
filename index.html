@@ -62,7 +62,7 @@ nav em{position:absolute;top:4px;left:calc(50% + 8px);background:var(--badge);co
 .one{background:var(--card);border-radius:22px;padding:22px 20px;text-align:center}
 .one .store{font-size:26px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}.one .amt{font-size:44px;font-weight:700;line-height:1.1;margin:8px 0 6px}.one p{color:var(--mute)}
 .lb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.lb button{background:var(--c);color:var(--dark);border-radius:14px;min-height:60px;padding:10px 14px;font-weight:600;line-height:1.2}
+.lb button{background:var(--c);color:var(--dark);border-radius:14px;min-height:60px;padding:10px 12px;letter-spacing:-.01em;font-weight:600;line-height:1.2}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .btn{border:2px solid var(--line);border-radius:14px;min-height:52px;text-align:center;font-weight:500;padding:0 10px}
 .srch{width:100%;height:50px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;margin-bottom:6px}
@@ -230,9 +230,9 @@ return(g.fixed?top(g,g.n,sub,'',''):out?top(g,g.n,sub,m0(s),'spent this month'):
 /* likely labels: this one, then what this store had before, then the ones used most */
 const usual=c=>{const n={},t={};for(const x of C){if(!x.l||/^(NRI|REIMB|PROJECT|X[MS]|CC PAY|ACCOUNT|R-)/i.test(x.l)||(LAB[U(x.l)]||{}).g==='move')continue;t[x.l]=(t[x.l]||0)+1;if(x.n===c.n&&x.id!==c.id)n[x.l]=(n[x.l]||0)+1}
 const by=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]),seen=new Set();return[c.l||guess(c),...by(n).slice(0,4),...by(t)].filter(l=>l&&!seen.has(U(l))&&seen.add(U(l))).slice(0,8)};
-const label=()=>{const t=todo(),c=t[0];let b;
+const label=()=>{const t=todo(),c=t[0],rq=c&&rcFor(c),rl=rq&&rq.l;let b;
 if(S.tab==='todo'){if(!c)b=`<div class="one"><div class="store">All caught up</div><p style="margin-top:8px">${S.skip.length?'You skipped a few. They stay under All charges.':'New charges show up here after you upload them in Excel.'}</p></div>`;
-else b=`<div class="one"><div class="store">${gift(c)?'Gift':esc(c.n)}</div><div class="amt num">${m2(c.a)}</div><p>${day(c.d)}, ${c.k===1?'card':'checking'}</p></div><h2>${(x=>x?`Is this ${esc(nm(x,c.m))}?`:'What was it for?')(c.l||guess(c))}</h2><div class="lb">${usual(c).map(l=>`<button data-a="set" data-v="${c.id}" data-l="${esc(l)}" style="--c:${col(l)}">${esc(nm(l,c.m))}</button>`).join('')}</div><div class="two"><button class="btn" data-a="edit" data-v="${c.id}">All labels</button><button class="btn" data-a="set" data-v="${c.id}" data-l="">Not sure, leave blank</button></div><button class="btn plain" data-a="skip" data-v="${c.id}">Skip for now</button>`}
+else b=`<div class="one"><div class="store">${gift(c)?'Gift':esc(c.n)}</div><div class="amt num">${m2(c.a)}</div><p>${day(c.d)}, ${c.k===1?'card':'checking'}</p></div>${rl?`<h2>Your ${esc(rn(rq))} receipt says ${esc(nm(rl,c.m))}</h2><p class="hint">${m2(rq.a)}, ${day(rq.d)}${rq.n?', '+esc(rq.n):''}. This puts the receipt and the label on the charge.</p><div class="stack"><button class="go" data-a="as" data-v="${rq.id}" data-l="${c.id}">Confirm both</button><button class="btn big2" data-a="view" data-v="${rq.id}">View receipt</button></div>`:''}<h2>${rl?'Or pick another label':''}${rl?'':(x=>x?`Is this ${esc(nm(x,c.m))}?`:'What was it for?')(c.l||guess(c))}</h2><div class="lb">${usual(c).map(l=>`<button data-a="set" data-v="${c.id}" data-l="${esc(l)}" style="--c:${col(l)}">${esc(nm(l,c.m))}</button>`).join('')}</div><div class="two"><button class="btn" data-a="edit" data-v="${c.id}">All labels</button><button class="btn" data-a="set" data-v="${c.id}" data-l="">Not sure, leave blank</button></div><button class="btn plain" data-a="skip" data-v="${c.id}">Skip for now</button>`}
 else b=`<input class="srch" id="q" type="search" placeholder="Find a store or label" aria-label="Find a store or label" value="${esc(S.q)}"><div id="res">${found()}</div>`;
 return`<header><div class="in"><div class="mon" style="justify-content:center"><h1>Label charges<small>${t.length?t.length+' to look at':'Nothing waiting'}</small></h1></div><div class="seg"><button data-a="tab" data-v="todo" aria-pressed="${S.tab==='todo'}">One at a time</button><button data-a="tab" data-v="all" aria-pressed="${S.tab==='all'}">All charges</button></div></div></header><main class="in">${b}</main>`};
 const found=()=>{const q=S.q.trim().toLowerCase(),f=C.filter(c=>!q||((gift(c)?'Gift':c.n+' '+c.nn)+' '+nm(c.l,c.m)+' '+c.a.toFixed(2)).toLowerCase().includes(q));return(f.slice(0,S.more).map(chRow).join('')||'<p class="hint">No charges match that.</p>')+(f.length>S.more?'<button class="btn plain" data-a="more">Show more</button>':'')};
@@ -241,7 +241,7 @@ return`<header><div class="in"><div class="mon" style="justify-content:center"><
 <main class="in"><div class="yr" style="grid-template-columns:repeat(${v.length},minmax(0,1fr))">${v.map((x,i)=>`<button data-a="yr" data-v="${i}" class="${x.a>x.b?'o':''}" aria-pressed="${x===p}" aria-label="${x.n}, ${m0(x.a)}"><i style="height:${Math.max(0,x.a/mx*H)}px;${x.part&&x!==p?'opacity:.55':''}"></i><span>${x.n[0]}</span></button>`).join('')}<hr style="bottom:${24+line/mx*H}px"></div>
 <div class="pick"><b style="font-weight:600" class="num">${p.n}: ${m0(p.a)}</b><br><span class="num ${p.a>p.b?'bad':''}">${m0(Math.abs(p.a-p.b))} ${p.a>p.b?'over':'under'} its ${m0(p.b)} budget${p.part?' so far':''}</span></div><p class="hint" style="margin-top:12px">The dashed line is today's monthly budget, ${m0(line)}. Orange months went over their own budget. Tap a month to see it.</p></main>`};
 const NAV=[['home','This month','<path d="M4 7h16v12H4zM4 7l3-3h10l3 3M15 13h2"/>'],['label','Label','<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>'],['receipts','Receipts','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'],['year','Summary','<path d="M5 20V11M12 20V4M19 20v-6"/>']];
-const draw=keep=>{if(!D)return;const y=scrollY;$('#app').innerHTML=S.v==='home'?(S.g?group():home()):S.v==='label'?label():S.v==='receipts'?receipts():year();const n=todo().length,rc=OPEN.filter(r=>r.q||sure(r)).length;
+const draw=keep=>{if(!D)return;const y=scrollY;$('#app').innerHTML=S.v==='home'?(S.g?group():home()):S.v==='label'?label():S.v==='receipts'?receipts():year();const n=todo().length,rc=OPEN.filter(r=>r.q||likely(r)).length;
 $('#nav').innerHTML=NAV.map(([v,t,p])=>`<button data-a="nav" data-v="${v}" ${S.v===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}${v==='label'&&n?`<em aria-label="${n} waiting">${n}</em>`:v==='receipts'&&rc?`<em aria-label="${rc} to confirm or check">${rc}</em>`:''}</button>`).join('');$('nav').hidden=false;scrollTo(0,keep?y:0)};
 const splash=(...a)=>{$('nav').hidden=true;$('#app').innerHTML=start(...a)};
 /* ---- picking a label ---- */
@@ -293,7 +293,7 @@ async function load(){
  const f=await readLabels(),fresh=!D||d.written!==D.written,cur=!D||S.m===D.current;D=d;F=f.map;if(cur)S.m=d.current;
  let ok=0;try{const f=await readR();R=f.map;LS.set('rcp',R);keepR();ok=1;if(f.news)laterR()}catch{}
  for(const id in MINE)if(inExcel(id,MINE[id].t))delete MINE[id];
- LS.set('mine',MINE);LS.set('data',{D,F});build();if(!$('#dlg').open&&document.activeElement?.id!=='q')draw(1);lastLoad=Date.now();if(unsent().length)later();if(waitR())laterR();if(ok)takeIn();return fresh}
+ LS.set('mine',MINE);LS.set('data',{D,F});build();if(!$('#dlg').open&&document.activeElement?.id!=='q')draw(1);lastLoad=Date.now();if(unsent().length)later();if(waitR())laterR();if(ok&&Date.now()>seeTo)watchIn();return fresh}
 const refresh=loud=>loading||(loading=load().then(n=>{if(loud&&D)toast(n?'New numbers from Excel':'You have the latest numbers')},e=>{if(!D)splash("I couldn't get your numbers. "+(navigator.onLine?e.message+'.':'You look offline.'),'Try again','refresh');else if(e.shape)toast(e.message+'. These are the last good ones.');else if(loud||!lastLoad)toast(navigator.onLine?"Couldn't reach OneDrive. These are the last numbers you had.":'You look offline. These are the last numbers you had.')}).finally(()=>loading=null));
 /* ---- receipts ---- */
 /* shared list: one record per receipt (k r) or per charge whose receipt is lost (k x). The newest change to a record wins. */
@@ -309,13 +309,18 @@ const linkR=()=>{RC={};LOST={};OPEN=[];const first=D.months[0].from;
  OPEN.sort((a,b)=>a.d<b.d?1:-1);
  for(const c of C){const r=(RC[c.id]||[])[0];c.nn=r&&!gift(c)?r.s:c.n}};
 /* how well a receipt fits a charge: 90 and up is the same amount at the right time */
-const fit=(r,c)=>{if(!(r.a>0))return 0;const dd=days(c.d,r.d),da=Math.round((c.a-r.a)*100)/100;if(c.a<=0||dd<-1||dd>(c.k===1?4:8))return 0;
- if(da===0)return 100-Math.abs(dd);if(da<0)return 0;
+/* moving money or paying a bill online isn't a purchase, so it never gets a receipt on its own */
+const moves=c=>c.k===2&&!/\bATM\b/.test(c.s)&&(/TRANSFER|PAYMENT|DEPOSIT|CREDIT CRD|ZELLE|VENMO/.test(c.s)||(LAB[U(c.l)]||{}).g==='move');
+const fit=(r,c)=>{if(!(r.a>0)||moves(c)&&!alike(r.s,c.n))return 0;const dd=days(c.d,r.d),da=Math.round((c.a-r.a)*100)/100;if(c.a<=0||dd<-1||dd>(c.k===1?4:8))return 0;
+ if(da===0)return 100-Math.abs(dd)+(alike(r.s,c.n)?5:0);if(da<0)return 0;
  if(/\bATM\b/.test(c.s)||/^ATM/i.test(c.l))return da<=8?70-dd:0;
  if(dd<=2&&da<=r.a*.35&&(alike(r.s,c.n)||(da>=r.a*.1&&/^(ENTERTAINMENT|ML|FOOD)$/i.test(c.l))))return 60-dd;return 0};
 const bare=c=>!RC[c.id]&&!LOST[c.id];
 const fits=r=>C.filter(bare).map(c=>[fit(r,c),c]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 const sure=r=>C.some(c=>bare(c)&&fit(r,c)>=90);
+/* same amount, or the same store with a tip on top */
+const ok1=(r,c)=>{const f=fit(r,c);return f>=90?f:f&&alike(r.s,c.n)?f:0},likely=r=>C.some(c=>bare(c)&&ok1(r,c));
+const rcFor=c=>bare(c)?OPEN.map(r=>[ok1(r,c),r]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0]:null;
 const near=(r,c)=>Math.abs(c.a-r.a)/Math.max(r.a,5)+Math.abs(days(c.d,r.d))/6;
 /* charges that should have a receipt: card, debit card and ATM, not automatic bills or transfers. Starts with January 2027. */
 const wants=c=>{if(month(c.m).from<'2026-12-11'||c.a<=0||!bare(c)||['util','subs','loan','cell','move'].includes((LAB[U(c.l||c.g||'')]||{}).g))return false;return c.k===1||/\bATM\b/.test(c.s)||(/ [A-Z]{2}$/.test(c.s)&&!/TRANSFER|ZELLE|VENMO|DEPOSIT|PAYMENT|\b(CCD|PPD|WEB|TEL)\b/.test(c.s))};
@@ -358,34 +363,44 @@ const sendR=()=>rRun||(rRun=syncR().then(()=>true,()=>false).finally(()=>{rRun=n
 const waitR=()=>PEND.size+unsentR().length;
 const laterR=(ms=1200)=>{clearTimeout(rt);rt=setTimeout(async()=>{if(!await sendR())laterR(30000);else if(waitR())laterR()},ms)};
 /* pictures shared from the camera land in the Inbox folder. Each is read, stored as an open receipt, and only then removed from the Inbox. */
-let IN={n:0,bad:0},inRun=null;
+let IN={n:0,bad:0},inRun=null;const BAD=new Set();
 const hash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return a.toString(36)+b.toString(36)};
 const redo=()=>{if(D&&!$('#dlg').open&&document.activeElement?.id!=='q')draw(1)};
 const stored=id=>!!R[id]&&!PEND.has(id);
 async function inbox(){
  const q=await graph('Inbox:/children?$top=200');if(!q.ok)return;
  const L=((await q.json()).value||[]).filter(i=>i.file&&i.size>0&&(/\.(jpe?g|png|heic|heif|webp)$/i.test(i.name)||/^image\//.test(i.file.mimeType||''))).sort((a,b)=>a.createdDateTime<b.createdDateTime?-1:1);
- let done=0;IN={n:L.length,bad:0};if(L.length)redo();
+ const key=i=>'i'+hash(i.id+'|'+i.size);if(L.some(i=>!rget(key(i))))R=(await readR()).map;
+ const fresh=L.filter(i=>!rget(key(i))&&!BAD.has(key(i))).length;IN={n:fresh,bad:L.filter(i=>BAD.has(key(i))).length};if(fresh)redo();
  for(const i of L){
-  const id='i'+hash(i.id+'|'+i.size);
+  const id=key(i);if(BAD.has(id))continue;const isNew=!rget(id);
   if(!rget(id)){
    const p=await graph('Inbox/'+encodeURIComponent(i.name)+':/content');if(!p.ok)throw Error('OneDrive answered '+p.status);
-   const f=await p.blob();let im;try{im=await shot(f)}catch{IN.n--;IN.bad++;redo();continue}
+   const f=await p.blob();let im;try{im=await shot(f)}catch{BAD.add(id);IN.n--;IN.bad++;redo();continue}
    const x={imgs:[im],t:{},s:'',d:'',a:'',c:''};await digest(x);
    const a=Math.round(parseFloat(x.a)*100)/100||0,m=new Set(x.miss);if(!x.firm)m.add('total');
    const taken=new Date(i.photo?.takenDateTime||i.createdDateTime),r={k:'r',d:x.d||(isNaN(taken)?iso():iso(taken)),s:(x.s||'').trim(),a,l:'',n:'',w:who(),c:'',cd:'',at:Math.floor(Date.now()/1000),q:[...m].join(' ')};
-   r.f=fname(r)+'.jpg';const b=await join(x.imgs);if(!rget(id)){await pics.put(id,b);PEND.add(id);setR(id,r);done++}}
+   r.f=fname(r)+'.jpg';const b=await join(x.imgs);if(!rget(id)){await pics.put(id,b);PEND.add(id);setR(id,r);NEW.push([id,im]);nextNew()}}
   for(let n=0;n<3&&!stored(id);n++)await sendR();
   if(!stored(id))throw Error('not stored yet');
-  await fetch('https://graph.microsoft.com/v1.0/me/drive/items/'+encodeURIComponent(i.id),{method:'DELETE',headers:{Authorization:'Bearer '+await token(),'If-Match':i.eTag}}).catch(()=>{}); // if this fails it is removed next time
+  /* OneDrive often updates a new picture's tag after it arrives, so ask again if the first try is refused */
+  try{const at='https://graph.microsoft.com/v1.0/me/drive/items/'+encodeURIComponent(i.id),au={Authorization:'Bearer '+await token()},del=e=>fetch(at,{method:'DELETE',headers:{...au,'If-Match':e}});
+   if((await del(i.eTag)).status===412){const n=await(await fetch(at,{headers:au,cache:'no-store'})).json();if(n.size===i.size)await del(n.eTag)}}catch{} // otherwise it is removed next time
  
-  IN.n--;redo()}
- return done}
-const takeIn=()=>inRun||(inRun=inbox().then(n=>{if(n)toast(`${n} new receipt${n===1?'':'s'} stored. See Receipts, Open.`)},()=>{}).finally(()=>{inRun=null;IN.n=0;redo()}));
+  if(isNew){IN.n--;redo()}}}
+const takeIn=()=>inRun||(inRun=inbox().catch(()=>{}).finally(()=>{inRun=null;if(IN.n){IN.n=0;redo()}}));
+/* a shared picture can take a while to reach OneDrive, so keep looking for a minute after the app opens */
+let seeT,seeTo=0;const watchIn=()=>{seeTo=Date.now()+6e4;clearTimeout(seeT);const go=async()=>{if(document.visibilityState!=='visible'||!D||!lastLoad)return;await takeIn();if(Date.now()<seeTo)seeT=setTimeout(go,4000)};seeT=setTimeout(go,300)};
+/* new pictures go straight to the label screen, one at a time */
+const NEW=[];const nextNew=()=>{if(Q||!D||$('#dlg').open||$('#pic').open||!NEW.length)return;const[id,im]=NEW.shift(),r=rget(id);if(!r||r.x||r.c)return nextNew();
+ Q={id,fresh:1,imgs:[im],t:{},s:r.s,d:r.d,a:r.a>0?r.a.toFixed(2):'',miss:(r.q||'').split(' ').filter(Boolean),n:'',l:'',c:''};pickM(Q);formR()};
+/* label buttons for a new receipt: what this store had before, then the ones used most */
+const quick=q=>{const n={},o={};for(const c of C){if(!c.l||/\(CREDIT/i.test(c.l)||(LAB[U(c.l)]||{}).g==='move'||/^(NRI-\d|REIMB|PROJECT|X[MS]\b)/i.test(c.l))continue;o[c.l]=(o[c.l]||0)+1;if(q.s&&alike(q.s,c.n))n[c.l]=(n[c.l]||0)+1}const by=x=>Object.keys(x).sort((a,b)=>x[b]-x[a]),z=new Set();
+ return`<div class="lb" style="margin:4px 0 14px">${[q.l,...by(n).slice(0,3),...by(o)].filter(l=>l&&!z.has(U(l))&&z.add(U(l))).slice(0,6).map(l=>`<button data-a="pickL" data-v="${esc(l)}" aria-pressed="${U(l)===U(q.l||'')}" style="--c:${col(l)};min-height:50px${U(l)===U(q.l||'')?';box-shadow:0 0 0 3px var(--ink)':''}">${esc(labName(l))}</button>`).join('')}</div>`};
 const inNote=()=>IN.n?`<p class="hint" role="status"><i class="spin"></i>Reading ${IN.n} new picture${IN.n===1?'':'s'}. Keep the app open.</p>`:IN.bad?`<p class="hint">${IN.bad} file${IN.bad===1?'':'s'} in the Inbox folder couldn't be opened as a picture.</p>`:'';
 const rn=r=>r.s||'Unread picture',ra=r=>r.a>0?m2(r.a):'No total';
 /* once an unsure receipt has been checked, its picture gets the right name */
-async function rename(id){const o=rget(id),base=fname(o);if(o.f===base+'.jpg')return;if(PEND.has(id))return setR(id,{f:base+'.jpg'});
+async function rename(id){const o=rget(id),base=fname(o);if(o.f===base+'.jpg')return;for(let n=0;n<120&&PEND.has(id);n++)await new Promise(z=>setTimeout(z,500));if(PEND.has(id))return;o.f=rget(id).f;if(o.f===base+'.jpg')return;
  for(let n=1;n<30;n++){const name=base+(n>1?'_'+n:'')+'.jpg',q=await graph('Receipts/'+encodeURIComponent(o.f),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});if(q.ok)return setR(id,{f:name});if(q.status!==409)return}}
 /* reading a receipt, all on the phone */
 let eye=null;
@@ -453,7 +468,7 @@ const join=async im=>{const one=im.length===1,W=one?im[0].cv.width:Math.min(1400
  for(const q of[.8,.65,.5]){const b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));if(b&&(b.size<3.8e6||q===.5))return b}};
 /* sheets */
 const sheet=h=>{const d=$('#dlg');d.innerHTML=`<div class="sh">${h}</div>`;d.dataset.id='';if(!d.open)d.showModal();d.scrollTop=0};
-const hd=(t,a='close')=>`<div class="hd"><h2>${t}</h2><button class="x" data-a="${a}">${a==='drop'?'Cancel':'Close'}</button></div>`;
+const hd=(t,a='close')=>`<div class="hd"><h2>${t}</h2><button class="x" data-a="${a}">${a==='drop'?'Cancel':a==='later'?'Skip':'Close'}</button></div>`;
 const cam=(t,cls='go',more='capture="environment"')=>`<label class="${cls}">${t}<input class="fi" type="file" accept="image/*" ${more}></label>`;
 /* labels for a receipt: the ones you use most, or whatever matches what you type */
 const labName=l=>l?nm(l,D.current):'';
@@ -463,29 +478,31 @@ const labs=(q,typed)=>{const t=typed.trim().toLowerCase(),n={};for(const c of C)
  const L=t?all.filter(x=>(x.n+' '+x.g+' '+x.l).toLowerCase().includes(t)).sort((a,b)=>at(a)-at(b)||b.u-a.u):all.sort((a,b)=>b.u-a.u).slice(0,8);
  return`${t?'':`<p class="hint" style="margin:8px 0 0">Used most</p>`}${L.slice(0,30).map(x=>`<button class="row lab" data-a="pickL" data-v="${esc(x.l)}"><span>${chip(x.l,D.current)}</span><small class="r">${U(x.l)===U(q.l||'')?'Current':x.n===x.g?'':esc(x.g)}</small></button>`).join('')||'<p class="hint" style="margin:10px 0">No label matches that.</p>'}${t||!q.l?'':`<button class="row lab" data-a="pickL" data-v=""><span>${chip('')}</span><small class="r">Leave it blank</small></button>`}`};
 const closeL=()=>{Q.lt=undefined;const t=$('#lt');if(t){t.value=labName(Q.l);t.placeholder='Type to find a label'}showL(0)};
-const showL=on=>{const b=$('#ll');if(b)b.innerHTML=on?labs(Q,Q.lt||''):''};
+const showL=on=>{const b=$('#ll');if(b)b.innerHTML=on?labs(Q,Q.lt||''):Q.fresh?quick(Q):''};
 /* the charge this receipt belongs to, picked for you when the amount and date fit */
 const cand=q=>{const a=parseFloat(String(q.a).replace(/[$,\s]/g,''));if(!(a>0)||!q.d)return[];return fits({a,d:q.d,s:q.s}).slice(0,6).map(c=>({c,sure:fit({a,d:q.d,s:q.s},c)>=90}))};
-const pickM=q=>{if(q.id)return;q.cs=cand(q);if(q.c&&!q.cs.some(x=>x.c.id===q.c))q.cs.unshift({c:BY[q.c],sure:true});if(!q.t.m||q.m&&!q.cs.some(x=>x.c.id===q.m)){q.t.m=0;q.m=q.c||(q.cs[0]?.sure?q.cs[0].c.id:'')}if(!q.t.l)q.l=q.m?BY[q.m].l||guess(BY[q.m]):''};
-const mPart=q=>{const f=q.m&&BY[q.m];return q.id?'':`<label class="fld"><span>Charge</span><select class="srch" data-q="m">${q.cs?.length?q.cs.map(({c})=>`<option value="${c.id}" ${c.id===q.m?'selected':''}>${esc(gift(c)?'Gift':c.n)}, ${Math.abs(c.a-parseFloat(String(q.a).replace(/[$,]/g,'')))<.005?'':m2(c.a)+', '}${day(c.d)}</option>`).join(''):''}<option value="" ${f?'':'selected'}>${q.cs?.length?'None of these, keep it open':'Not in Excel yet, keep it open'}</option></select></label>${q.busy?'':`<p class="hint" style="margin:-2px 0 10px">${f?(f.l?`Already labeled <b style="color:var(--ink);font-weight:600">${esc(nm(f.l,f.m))}</b>. Change it below if you like.`:guess(f)?`Excel suggests <b style="color:var(--ink);font-weight:600">${esc(nm(guess(f),f.m))}</b>. Confirm to make it your label, or change it below.`:'This charge has no label yet. You can pick one below.'):q.cs?.length?'A charge is close, but the amount is higher. Pick it if it includes a tip or fee.':C.some(c=>RC[c.id]&&Math.abs(c.a-parseFloat(q.a))<.005&&q.d&&Math.abs(days(c.d,q.d))<=4)?'<b style="color:var(--red);font-weight:600">A charge with this amount already has a receipt.</b> This may be a second picture of the same one.':'It will wait under Open until the charge comes in.'}</p>`}`};
-const saveT=q=>q.saving?'Saving…':q.id?'Save':q.m?'Confirm':'Save receipt';
+const pickM=q=>{if(q.id&&!q.fresh)return;q.cs=cand(q);if(q.c&&!q.cs.some(x=>x.c.id===q.c))q.cs.unshift({c:BY[q.c],sure:true});if(!q.t.m||q.m&&!q.cs.some(x=>x.c.id===q.m)){q.t.m=0;q.m=q.c||(q.cs[0]?.sure?q.cs[0].c.id:'')}if(!q.t.l)q.l=q.m?BY[q.m].l||guess(BY[q.m]):''};
+const mPart=q=>{const f=q.m&&BY[q.m];return q.id&&!q.fresh?'':`<label class="fld"><span>Charge</span><select class="srch" data-q="m">${q.cs?.length?q.cs.map(({c})=>`<option value="${c.id}" ${c.id===q.m?'selected':''}>${esc(gift(c)?'Gift':c.n)}, ${Math.abs(c.a-parseFloat(String(q.a).replace(/[$,]/g,'')))<.005?'':m2(c.a)+', '}${day(c.d)}</option>`).join(''):''}<option value="" ${f?'':'selected'}>${q.cs?.length?'None of these, keep it open':'Not in Excel yet, keep it open'}</option></select></label>${q.busy?'':`<p class="hint" style="margin:-2px 0 10px">${f?(f.l?`Already labeled <b style="color:var(--ink);font-weight:600">${esc(nm(f.l,f.m))}</b>. Change it below if you like.`:guess(f)?`Excel suggests <b style="color:var(--ink);font-weight:600">${esc(nm(guess(f),f.m))}</b>. Confirm to make it your label, or change it below.`:'This charge has no label yet. You can pick one below.'):q.cs?.length?'A charge is close, but the amount is higher. Pick it if it includes a tip or fee.':C.some(c=>RC[c.id]&&Math.abs(c.a-parseFloat(q.a))<.005&&q.d&&Math.abs(days(c.d,q.d))<=4)?'<b style="color:var(--red);font-weight:600">A charge with this amount already has a receipt.</b> This may be a second picture of the same one.':'It will wait under Open until the charge comes in.'}</p>`}`};
+const saveT=q=>q.saving?'Saving…':q.id&&!q.fresh?'Save':q.m?'Confirm':'Save receipt';
 const formR=()=>{const q=Q,last=q.imgs[q.imgs.length-1],y=$('#dlg').open?$('#dlg').scrollTop:0;
  if(!q.imgs.length&&!q.id)return sheet(hd('Add receipt','drop')+`${q.c?`<p class="hint">For ${esc(BY[q.c].nn)}, ${m2(BY[q.c].a)}</p>`:''}<div class="stack">${cam('Take a picture')}${cam('Choose from photos','btn big2','multiple')}</div><p class="hint" style="margin-top:14px">Long receipt? Take the top first. You can add more pictures after that.</p>`);
  const f=(k,l,h)=>`<label class="fld"><span>${l}${(q.miss||[]).includes(k)?' <em>please check</em>':''}</span>${h}</label>`;
- sheet(hd(q.id?'Edit receipt':'Check the receipt','drop')+(q.imgs.length?`<div class="shots">${q.imgs.map((i,n)=>`<span><img src="${i.url}" alt="Picture ${n+1}">${q.imgs.length>1?`<button data-a="cut" data-v="${n}" aria-label="Remove picture ${n+1}">×</button>`:''}</span>`).join('')}</div>`:'')
- +`<p class="hint" role="status">${q.busy?'<i class="spin"></i>Reading the receipt. You can type while it works.':q.err?"The reader couldn't load. Please type the details.":q.id?rget(q.id).q?'Fix anything that is wrong, then tap Save.':'':(q.miss||[]).length?`I couldn't read the ${q.miss.join(' or the ')} for sure. Please check.`:'Check these before you save.'}</p>`
+ /* with no charge yet, the label comes first */
+ const up=q.fresh&&!q.cs?.length,ds=f('n','Short description (optional)',`<input class="srch" data-q="n" value="${esc(q.n)}" maxlength="40" autocomplete="off">`);
+ sheet(hd(q.fresh?'New receipt':q.id?'Edit receipt':'Check the receipt',q.fresh?'later':'drop')+(q.imgs.length?`<div class="shots">${q.imgs.map((i,n)=>`<span><img src="${i.url}" alt="Picture ${n+1}" ${q.fresh?`data-a="view" data-v="${q.id}"`:''}>${q.imgs.length>1?`<button data-a="cut" data-v="${n}" aria-label="Remove picture ${n+1}">×</button>`:''}</span>`).join('')}</div>`:'')
+ +`<p class="hint" role="status">${q.busy?'<i class="spin"></i>Reading the receipt. You can type while it works.':q.err?"The reader couldn't load. Please type the details.":q.fresh?`${q.miss.length?`I couldn't read the ${q.miss.join(' or the ')} for sure. Please check.`:'Check these and pick a label.'} Tap the picture to make it bigger.`:q.id?rget(q.id).q?'Fix anything that is wrong, then tap Save.':'':(q.miss||[]).length?`I couldn't read the ${q.miss.join(' or the ')} for sure. Please check.`:'Check these before you save.'}</p>`
  +f('store','Store',`<input class="srch" data-q="s" value="${esc(q.s)}" autocomplete="off">`)+`<div class="pair">${f('date','Date',`<input class="srch" type="date" data-q="d" value="${q.d}" max="${iso()}">`)}${f('total','Total paid',`<input class="srch" inputmode="decimal" data-q="a" value="${esc(q.a)}" placeholder="0.00">`)}</div>`
- +`<div id="mp">${mPart(q)}</div>`+f('n','Short description (optional)',`<input class="srch" data-q="n" value="${esc(q.n)}" maxlength="40" autocomplete="off">`)+f('l','Label',`<input class="srch" id="lt" value="${esc(q.lt!==undefined?q.lt:labName(q.l))}" placeholder="Type to find a label" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">`)+`<div id="ll">${q.lt!==undefined?labs(q,q.lt):''}</div>`
- +(q.bad?`<p class="bad" role="alert">${q.bad}</p>`:'')+`<div class="stack"><button class="go" data-a="saveR">${saveT(q)}</button></div>`
+ +(up?'':`<div id="mp">${mPart(q)}</div>`)+(up?'':ds)+f('l','Label',`<input class="srch" id="lt" value="${esc(q.lt!==undefined?q.lt:labName(q.l))}" placeholder="Type to find a label" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">`)+`<div id="ll">${q.lt!==undefined?labs(q,q.lt):q.fresh?quick(q):''}</div>`+(up?ds+`<div id="mp">${mPart(q)}</div>`:'')
+ +(q.bad?`<p class="bad" role="alert">${q.bad}</p>`:'')+`<div class="stack"><button class="go" data-a="saveR">${saveT(q)}</button>${q.fresh?`<button class="btn plain" style="margin:0" data-a="delR" data-v="${q.id}">Not a receipt? Delete it</button>`:''}</div>`
  +(q.id?'':`<h2 style="font-size:17px;margin-top:24px">Long receipt?</h2><p class="hint">Start the next picture with the last few lines of this one:</p><div class="tail"><img src="${last.url}" alt="Bottom of the last picture"></div><div class="stack">${cam('Add another photo','btn big2')}${cam('Choose from photos','btn plain','multiple')}</div>`));$('#dlg').scrollTop=y};
 /* on a charge, a receipt shows the charge's label */
 const lab=r=>BY[r.c]?chip(BY[r.c].l,BY[r.c].m):r.l?chip(r.l,D.current):'';
-const rRow=(r,a='rs',l='')=>`<button class="row ch" data-a="${a}" data-v="${r.id}" ${l?`data-l="${l}"`:''}><b>${esc(rn(r))}</b><span class="r num">${ra(r)}</span><small>${day(r.d)}${r.w?', '+esc(r.w):''}${PEND.has(r.id)?', waiting to upload':''}</small><span class="r">${!r.c&&a==='rs'&&sure(r)?'<span class="tag" style="--c:#ffd23f">Possible match</span>':r.q&&a==='rs'?'<span class="tag" style="--c:#ff9f43">Please check</span>':lab(r)}</span></button>`;
+const rRow=(r,a='rs',l='')=>`<button class="row ch" data-a="${a}" data-v="${r.id}" ${l?`data-l="${l}"`:''}><b>${esc(rn(r))}</b><span class="r num">${ra(r)}</span><small>${day(r.d)}${r.w?', '+esc(r.w):''}${PEND.has(r.id)?', waiting to upload':''}</small><span class="r">${!r.c&&a==='rs'&&likely(r)?'<span class="tag" style="--c:#ffd23f">Possible match</span>':r.q&&a==='rs'?'<span class="tag" style="--c:#ff9f43">Please check</span>':lab(r)}</span></button>`;
 const cRow=(c,rid)=>`<button class="row ch" data-a="as" data-v="${rid}" data-l="${c.id}"><b>${esc(c.n)}</b><span class="r num">${m2(c.a)}</span><small>${day(c.d)}, ${c.k===1?'card':'checking'}</small><span class="r">${tagOf(c)}</span></button>`;
 const rSheet=(id,msg='')=>{const r=rget(id),c=BY[r.c],F1=c?[]:fits(r),amt=x=>Math.abs(x.a-r.a)<.005?'':/\bATM\b/.test(x.s)||/^ATM/i.test(x.l)?'an ATM fee':'a tip',why=F1[0]&&amt(F1[0]);
  sheet(hd(`${esc(rn(r))}, ${ra(r)}`)+`<p class="hint">${msg?`<b style="color:var(--ink);font-weight:600">${msg}</b><br>`:''}${day(r.d)}${r.n?', '+esc(r.n):''}${r.w?'. Picture by '+esc(r.w):''}${PEND.has(id)?'. Waiting to upload':''}${lab(r)?`<br>${lab(r)}`:''}</p>${r.q?`<p class="hint"><b style="color:var(--ink);font-weight:600">Please check the ${esc(r.q.replace(/ (?=\S+$)/,' and ').replace(/^(\S+) (?!and)/,'$1, '))}.</b> I couldn't read ${r.q.includes(' ')?'them':'it'} for sure. If this isn't a receipt, delete it below.</p>`:''}<div class="stack"><button class="btn big2" data-a="view" data-v="${id}">View receipt</button>${r.q?`<button class="go" data-a="editR" data-v="${id}">Check the details</button>`:''}</div>`
  +(c?`<h2>On this charge</h2>${chRow(c)}<button class="btn plain" data-a="off" data-v="${id}">Take it off this charge</button>`
- :`${r.c?'<p class="hint">Its charge changed in Excel, so please pick it again.</p>':''}<h2>${F1.length?(F1.length>1?'Possible matches':'Possible match'):'No matching charge yet'}</h2><p class="hint">${F1.length?`Tap the charge to put this receipt on it.${why?` The charge is higher, which could be ${why}.`:''}`:"It will wait under Open. When the charge comes in from Excel, it shows up here."}</p>${F1.slice(0,4).map(x=>cRow(x,id)).join('')}<button class="btn plain" data-a="pickC" data-v="${id}">Choose a charge myself</button>`)
+ :`${r.c?'<p class="hint">Its charge changed in Excel, so please pick it again.</p>':''}<h2>${F1.length?(F1.length>1?'Possible matches':'Possible match'):'No matching charge yet'}</h2><p class="hint">${F1.length?`${F1.length>1?'The closest is first.':'Is this the charge?'}${why?` The charge is higher, which could be ${why}.`:''}`:"It will wait under Open. When the charge comes in from Excel, it shows up here."}</p>${F1.length?cRow(F1[0],id)+`<div class="stack"><button class="go" data-a="as" data-v="${id}" data-l="${F1[0].id}">${r.l&&U(r.l)!==U(F1[0].l)?`Confirm, label it ${esc(nm(r.l,F1[0].m))}`:'Confirm'}</button>${r.l?`<button class="btn big2" data-a="editR" data-v="${id}">Change the label first</button>`:''}</div>`:''}${F1.slice(1,4).map(x=>cRow(x,id)).join('')}${!F1.length&&!r.l&&!r.q?`<div class="stack"><button class="go" data-a="editR" data-v="${id}">Add a label</button></div>`:''}<button class="btn plain" data-a="pickC" data-v="${id}">Choose a charge myself</button>`)
  +`<div class="two"><button class="btn" data-a="editR" data-v="${id}">Edit details</button><button class="btn" data-a="delR" data-v="${id}">Delete receipt</button></div>`)};
 /* the receipt part of a charge's sheet */
 const rcPart=c=>{const L=RC[c.id]||[];return L.length?L.map(r=>`<div class="two"><button class="btn" data-a="view" data-v="${r.id}">View receipt</button><button class="btn" data-a="rs" data-v="${r.id}">Receipt details</button></div>`).join(''):LOST[c.id]?`<div class="two"><button class="btn" disabled>Receipt lost</button><button class="btn" data-a="found" data-v="${c.id}">Undo</button></div>`
@@ -499,7 +516,8 @@ const assign=(rid,cid,how,wipe)=>{const r=rget(rid),c=BY[cid],old={c:r.c||'',cd:
 async function saveR(){const q=Q,a=Math.round(parseFloat(String(q.a).replace(/[$,\s]/g,''))*100)/100;if(q.saving)return;
  q.bad=!q.s.trim()?'Please type the store.':!/^\d{4}-\d\d-\d\d$/.test(q.d)?'Please pick the date.':!(a>0)?'Please type the total.':'';if(q.bad)return formR();
  const r={k:'r',d:q.d,s:q.s.trim(),a,l:q.l,n:q.n.trim()};
- if(q.id){const ck=rget(q.id).q;if(ck)r.q='';setR(q.id,r);if(ck)rename(q.id).catch(()=>{});const id=q.id,c=BY[rget(id).c];if(c&&q.t.l&&U(c.l)!==U(r.l))put(c.id,r.l);Q=null;draw(1);return rSheet(id,'Saved')}
+ if(q.id){const ck=rget(q.id).q||q.fresh;if(ck)r.q='';setR(q.id,r);if(ck)rename(q.id).catch(()=>{});
+  if(q.fresh){Q=null;if(q.m&&BY[q.m])return assign(q.id,q.m,r.l?'use':'keep',q.t.l&&!r.l);$('#dlg').close();draw(1);return toast(r.l?`Saved as ${labName(r.l)}. It waits for the charge.`:'Saved. It waits for the charge.')}const id=q.id,c=BY[rget(id).c];if(c&&q.t.l&&U(c.l)!==U(r.l))put(c.id,r.l);Q=null;draw(1);return rSheet(id,'Saved')}
  q.saving=1;formR();
  try{const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),b=await join(q.imgs);Object.assign(r,{w:who(),c:'',cd:'',at:Math.floor(Date.now()/1000)});r.f=fname(q.m?{...r,c:q.m}:r)+'.jpg';
   await pics.put(id,b);PEND.add(id);setR(id,r);Q=null;if(q.m&&BY[q.m])return assign(id,q.m,r.l?'use':'keep',q.t.l&&!r.l);rSheet(id,'Receipt saved');draw(1)}
@@ -513,9 +531,9 @@ const put=(id,l)=>{MINE[id]={l,t:Math.max(Math.floor(Date.now()/1000),(F[id]?.t|
 const A={nav:v=>{S.v=v;S.g=S.it=null;draw()},g:v=>{S.g=v;S.it=null;history.pushState(0,'');draw()},it:v=>{S.it=v;history.pushState(0,'');draw()},back:()=>history.back(),
 mo:v=>{S.m=D.months[D.months.indexOf(month())+ +v].m;draw(1)},tab:v=>{S.tab=v;S.more=80;draw()},more:()=>{S.more+=150;$('#res').innerHTML=found()},yr:v=>{S.pick=+v;draw(1)},skip:v=>{S.skip.push(v);draw()},edit,close:()=>{$('#dlg').close()},shut:()=>$('#pic').close(),zoom:(v,e)=>e.classList.toggle('z'),
 rtab:v=>{S.rt=v;S.more=80;draw()},moreR:()=>{S.more+=150;draw(1)},addR:v=>{const c=v&&BY[v];Q={imgs:[],t:{},s:'',d:'',a:'',n:'',l:c?c.l||guess(c):'',c:c?v:'',m:c?v:''};formR();reader().catch(()=>{})},
-drop:(v,e)=>{if(Q&&Q.imgs.length&&!e.dataset.sure){e.dataset.sure=1;e.textContent='Discard picture?';return}const id=Q&&Q.id;Q=null;if(id)rSheet(id);else $('#dlg').close()},cut:v=>{Q.imgs.splice(+v,1);read(Q)},pickL:v=>{Q.l=v;Q.t.l=1;$('#lt').blur();closeL()},saveR,view,rs:v=>rSheet(v),
+drop:(v,e)=>{if(Q&&Q.imgs.length&&!e.dataset.sure){e.dataset.sure=1;e.textContent='Discard picture?';return}const id=Q&&Q.id;Q=null;if(id)rSheet(id);else $('#dlg').close()},cut:v=>{Q.imgs.splice(+v,1);read(Q)},pickL:v=>{Q.l=v;Q.t.l=1;$('#lt').blur();closeL()},saveR,later:()=>{Q=null;$('#dlg').close();draw(1);toast('Skipped. It is under Receipts, Open.')},view,rs:v=>rSheet(v),
 editR:v=>{const r=rget(v);Q={id:v,imgs:[],t:{s:1,d:1,a:1},s:r.s,d:r.d,a:r.a>0?r.a.toFixed(2):'',miss:(r.q||'').split(' '),n:r.n||'',l:BY[r.c]?BY[r.c].l:r.l||'',c:''};formR()},
-delR:(v,e)=>{if(!e.dataset.sure){e.dataset.sure=1;e.textContent='Tap again to delete';return}const r=rget(v);setR(v,{x:1});if(PEND.has(v))pics.del(v).then(()=>PEND.delete(v));else graph('Receipts/'+encodeURIComponent(r.f),{method:'DELETE'}).catch(()=>{});$('#dlg').close();draw(1);toast('Receipt deleted')},
+delR:(v,e)=>{if(!e.dataset.sure){e.dataset.sure=1;e.textContent='Tap again to delete';return}const r=rget(v);Q=null;setR(v,{x:1});if(PEND.has(v))pics.del(v).then(()=>PEND.delete(v));else graph('Receipts/'+encodeURIComponent(r.f),{method:'DELETE'}).catch(()=>{});$('#dlg').close();draw(1);toast('Receipt deleted')},
 as:(v,e)=>assign(v,e.dataset.l,e.dataset.h),off:v=>{const r=rget(v);setR(v,{c:'',cd:''});S.undo={fn:()=>setR(v,{c:r.c,cd:r.cd})};$('#dlg').close();draw(1);toast('Receipt is back under Open',1)},
 pickC:v=>{const r=rget(v);sheet(hd('Which charge?')+`<p class="hint">${esc(rn(r))}, ${ra(r)}, ${day(r.d)}. Closest amounts and dates first.</p>`+C.filter(c=>bare(c)&&c.a>0&&Math.abs(days(c.d,r.d))<=60).sort((a,b)=>near(r,a)-near(r,b)).slice(0,40).map(c=>cRow(c,v)).join(''))},
 pickR:v=>{const c=BY[v];sheet(hd('Which receipt?')+`<p class="hint">For ${esc(gift(c)?'Gift':c.n)}, ${m2(c.a)}, ${day(c.d)}. Tap a receipt to see it first.</p>`+[...OPEN].sort((a,b)=>near(a,c)-near(b,c)).slice(0,40).map(r=>`${rRow(r,'view')}<button class="btn plain" style="margin:0 0 8px" data-a="as" data-v="${r.id}" data-l="${v}">Use this receipt</button>`).join(''))},
@@ -525,13 +543,14 @@ undo:()=>{const u=S.undo;if(u&&u.fn)u.fn();else if(u){if(F[u.id]&&MINE[u.id]&&F[
 refresh:()=>{if(!D)splash('Getting your numbers…');refresh(true)},in:()=>app.loginRedirect({scopes:SCOPES}).catch(e=>splash("Sign-in didn't work. "+e.message,'Try again','in')),reload:()=>location.reload(),
 out:async()=>{if(unsent().length&&!await send())return;if(waitR()&&!await sendR())return toast('Some receipts are still waiting to upload. Try again when you have a signal.');LS.del('data');LS.del('mine');LS.del('rcp');LS.del('rmine');await app.clearCache({account:app.getActiveAccount()});location.reload()}};
 document.addEventListener('click',e=>{if(e.target===$('#dlg'))return Q?0:$('#dlg').close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+$('#dlg').addEventListener('close',()=>setTimeout(nextNew,250));$('#pic').addEventListener('close',()=>setTimeout(nextNew,250));
 addEventListener('popstate',()=>{if($('#pic').open)return $('#pic').close();if($('#dlg').open&&!Q)$('#dlg').close();if(S.it!=null)S.it=null;else S.g=null;draw()});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;S.more=80;$('#res').innerHTML=found()}if(t.id==='lq')$('#lo').innerHTML=opts(BY[$('#dlg').dataset.id],t.value);if(Q&&t.dataset.q){Q[t.dataset.q]=t.value;Q.t[t.dataset.q]=1;if(!Q.id&&/^[adm]$/.test(t.dataset.q)){pickM(Q);if(t.dataset.q==='m')Q.t.m=1;$('#mp').innerHTML=mPart(Q);$('#lt').value=labName(Q.l);Q.lt=undefined;showL(0);$('[data-a=saveR]').textContent=saveT(Q)}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;S.more=80;$('#res').innerHTML=found()}if(t.id==='lq')$('#lo').innerHTML=opts(BY[$('#dlg').dataset.id],t.value);if(Q&&t.dataset.q){Q[t.dataset.q]=t.value;Q.t[t.dataset.q]=1;if(Q.fresh&&t.dataset.q==='s'&&Q.lt===undefined)showL(0);if((!Q.id||Q.fresh)&&/^[adm]$/.test(t.dataset.q)){pickM(Q);if(t.dataset.q==='m')Q.t.m=1;$('#mp').innerHTML=mPart(Q);$('#lt').value=labName(Q.l);Q.lt=undefined;showL(0);$('[data-a=saveR]').textContent=saveT(Q)}}});
 document.addEventListener('input',e=>{if(Q&&e.target.id==='lt'){Q.lt=e.target.value;showL(1)}});
 document.addEventListener('focusin',e=>{if(!Q||!$('#lt'))return;const t=e.target;if(t.id==='lt'){if(Q.lt===undefined){Q.lt='';t.value='';t.placeholder=labName(Q.l)||'Type to find a label';showL(1)}setTimeout(()=>t.closest('.fld').scrollIntoView({block:'start',behavior:'smooth'}),250)}else if(Q.lt!==undefined&&!t.closest('#ll')&&/^(INPUT|SELECT)$/.test(t.tagName)&&t.type!=='file')closeL()});
 document.addEventListener('keydown',e=>{if(Q&&e.target.id==='lt'&&e.key==='Enter'){e.preventDefault();const b=(Q.lt||'').trim()&&$('#ll [data-a=pickL]');if(b)b.click();else closeL();e.target.blur()}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file'||!Q||!t.files.length)return;const q=Q;try{for(const f of t.files)q.imgs.push(await shot(f))}catch{q.bad="That picture couldn't be opened. Please try another."}if(q.imgs.length)read(q);else formR()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(app?.getActiveAccount()&&Date.now()-lastLoad>60000)refresh()}else if(D){if(unsent().length){clearTimeout(pt);send()}if(waitR())sendR()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(app?.getActiveAccount()){if(Date.now()-lastLoad>60000)refresh();watchIn()}}else if(D){if(unsent().length){clearTimeout(pt);send()}if(waitR())sendR()}});
 addEventListener('online',()=>{if(app?.getActiveAccount())refresh()});
 (async()=>{
  try{
